@@ -39,6 +39,8 @@ paths:
   models: models
   model_figures: reports/figures/models
   eda_figures: reports/figures/eda
+  graph_figures: reports/figures/graph
+  app_figures: reports/figures/app
 
 outputs:
   course_file: football_shots.csv
@@ -87,3 +89,23 @@ model:
       learning_rate: 0.03
       max_depth: 3
       subsample: 0.8
+
+# Phase D : graphe de connaissances (lots D1, D2). Identifiants Neo4j : JAMAIS ici (secrets.toml ou variables d'environnement).
+graph:
+  backend: auto                   # auto (Neo4j si joignable, sinon NetworkX) | neo4j | networkx
+  neo4j_uri: bolt://localhost:7687
+  neo4j_database: neo4j
+  batch_size: 500                 # nombre de lignes par UNWIND lors de l'import
+  top_n: 10                       # nombre de lignes par défaut des requêtes de classement
+  viz_max_nodes: 150              # taille maximale d'un sous-graphe affiché (lisibilité)
+
+# Phase E : application Streamlit (lots E1, E2).
+app:
+  title: PitchGraph
+  xg_levels:                      # interprétation d'un xG : premier seuil « max » non dépassé
+    - {max: 0.05, label: "Occasion très faible : tir presque désespéré"}
+    - {max: 0.10, label: "Occasion faible : un but sur dix tirs de ce type, ou moins"}
+    - {max: 0.30, label: "Occasion correcte"}
+    - {max: 0.50, label: "Grosse occasion"}
+    - {max: 1.00, label: "Occasion énorme : le but est plus probable que l'échec"}
+  heatmap_step_m: 1.0             # pas de la grille (en mètres) pour la carte de chaleur du xG du modèle

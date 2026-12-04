@@ -5,11 +5,13 @@ Système intelligent d'analyse des performances tactiques et d'estimation de la 
 Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rabat.
 Équipe : Ayman, Nasr, Badr, Aya. Fiche de cadrage : [`docs/fiche_cadrage/fiche_cadrage.pdf`](docs/fiche_cadrage/fiche_cadrage.pdf).
 
+**Contribuer :** lire [`AGENTS.md`](AGENTS.md) (contexte, règles, conventions de données) puis [`docs/PLAN_TRAVAIL.md`](docs/PLAN_TRAVAIL.md) (lots de travail restants, contrats, qui possède quels fichiers).
+
 ## État d'avancement
 
 | Version | Contenu | État |
 |---|---|---|
-| V1 | Cahier des charges complet (phases A à E) | Phase A et features en place |
+| V1 | Cahier des charges complet (phases A à E) | Phases A, B, C terminées ; D (graphe), E (application) et rapport en cours |
 | V2 | xG entraîné sur les buts réels, calibration, nouveaux écrans | À venir |
 | V3 | Graph Data Science : centralité, communautés, joueurs similaires | À venir |
 | V4 | Copilote GraphRAG (question → Cypher) | À venir |
@@ -88,7 +90,7 @@ Terrain de référence 105 m × 68 m, but attaqué en `x = 1`, centre en `y = 0,
 ```
 config/        paramètres du projet
 data/          raw, interim, processed (non versionnés)
-docs/          fiche de cadrage (LaTeX + PDF)
+docs/          fiche de cadrage (LaTeX + PDF), plan de travail
 notebooks/     01_collecte_qualite … 04_graphe
 src/pitchgraph data/, features/, models/, graph/, pipeline.py
 app/           application Streamlit (Phase E)

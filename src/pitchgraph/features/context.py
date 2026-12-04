@@ -16,7 +16,10 @@ def game_state(shots: pd.DataFrame, own_goals: pd.DataFrame) -> pd.DataFrame:
             own_goals[["fixture_id", "shot_id", "minute", "side", "result"]].assign(is_event_shot=False),
         ],
         ignore_index=True,
-    ).sort_values(["fixture_id", "minute", "shot_id"], kind="mergesort")
+    ).sort_values(["fixture_id", "shot_id"], kind="mergesort")
+    # Ordre chronologique = ordre des shot_id, PAS des minutes. Vérifié sur les données : Understat note le temps
+    # additionnel de 1re mi-temps 46, 47… (45+1, 45+2…), qui se mélange avec le début de la 2e mi-temps.
+    # Trier par minute plaçait par exemple un but de la 2e mi-temps (48e) avant un but du temps additionnel (45+5, noté 50).
 
     # Convention vérifiée sur les données : un OwnGoal porte le side de l'équipe du joueur fautif, il compte donc pour l'adversaire.
     home_goal = ((events["result"] == "Goal") & (events["side"] == "h")) | ((events["result"] == "OwnGoal") & (events["side"] == "a"))
@@ -35,8 +38,31 @@ def game_state(shots: pd.DataFrame, own_goals: pd.DataFrame) -> pd.DataFrame:
     return df.drop(columns=["home_before", "away_before"])
 
 
+def infer_half(df: pd.DataFrame) -> np.ndarray:
+    """Mi-temps de chaque tir, en tenant compte du temps additionnel de 1re mi-temps.
+
+    Règle de base : minute <= 45 -> 1re mi-temps, sinon 2e. Problème : un tir à 45+3 est noté 48.
+    Indice fiable : dans l'ordre des shot_id (chronologique), la minute « recule » au début de la
+    2e mi-temps (ex. 50 puis 46). Quand ce recul existe, tout tir noté > 45 AVANT le recul est en 1re
+    mi-temps. Sans recul visible (aucun tir au début de la 2e mi-temps plus tôt que le dernier tir
+    du temps additionnel), le cas reste ambigu et la règle de base s'applique.
+    """
+    order = df.sort_values(["fixture_id", "shot_id"], kind="mergesort")
+    fixture = order["fixture_id"]
+    previous_max = order.groupby(fixture)["minute"].cummax().groupby(fixture).shift()
+    # Recul : la minute redescend alors qu'on a déjà dépassé la 45e -> début de la 2e mi-temps.
+    drop = (order["minute"] < previous_max) & (previous_max > 45)
+    after_drop = drop.astype(int).groupby(fixture).cummax().astype(bool)
+    has_drop = drop.groupby(fixture).transform("any")
+    half = np.where(order["minute"] <= 45, 1, 2)
+    half = np.where(has_drop & ~after_drop & (order["minute"] > 45), 1, half)
+    return pd.Series(half, index=order.index).reindex(df.index).to_numpy()
+
+
 def add_time(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-    df["half"] = np.where(df["minute"] <= 45, 1, 2)
-    df["minute_bucket"] = pd.cut(df["minute"], bins=MINUTE_BINS, labels=MINUTE_LABELS).astype(str)
+    df["half"] = infer_half(df)
+    # Pour la tranche de 15 minutes, un tir du temps additionnel de 1re mi-temps reste dans « 31-45 ».
+    bucket_minute = np.where(df["half"] == 1, np.minimum(df["minute"], 45), df["minute"])
+    df["minute_bucket"] = pd.cut(bucket_minute, bins=MINUTE_BINS, labels=MINUTE_LABELS).astype(str)
     return df

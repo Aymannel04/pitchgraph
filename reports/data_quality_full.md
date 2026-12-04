@@ -1,6 +1,6 @@
 # Rapport de qualité des données
 
-Généré le 2026-12-04 03:19 UTC · mode `full` · graine 42
+Généré le 2026-12-04 13:15 UTC · mode `full` · graine 42
 
 ## 1. Sources
 

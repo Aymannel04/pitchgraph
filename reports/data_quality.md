@@ -1,6 +1,6 @@
 # Rapport de qualité des données
 
-Généré le 2026-12-04 03:20 UTC · mode `course` · graine 42
+Généré le 2026-12-04 13:15 UTC · mode `course` · graine 42
 
 ## 1. Sources
 
@@ -85,7 +85,7 @@ Diversité : répartition (%) dans l'échantillon comparée à la saison complè
 
 | game_state | saison | échantillon |
 |---|---|---|
-| drawing | 44.4 | 43.2 |
+| drawing | 44.5 | 43.2 |
 | trailing | 29.7 | 29.6 |
 | leading | 25.9 | 27.2 |
 

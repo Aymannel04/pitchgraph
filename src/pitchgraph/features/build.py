@@ -19,5 +19,6 @@ def build_features(shots: pd.DataFrame, own_goals: pd.DataFrame, pitch: dict) ->
     df = game_state(shots, own_goals)
     df = add_time(df)
     df = add_geometry(df, pitch)
-    df = df[COLUMNS].sort_values(["date", "fixture_id", "minute", "shot_id"], kind="mergesort")
+    # Tri chronologique : shot_id suit l'ordre réel des événements (voir context.game_state).
+    df = df[COLUMNS].sort_values(["date", "fixture_id", "shot_id"], kind="mergesort")
     return df.reset_index(drop=True)

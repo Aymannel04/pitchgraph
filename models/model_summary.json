@@ -1,0 +1,46 @@
+{
+  "mode": "course",
+  "seed": 42,
+  "target": "understat_xg",
+  "features": [
+    "x",
+    "y",
+    "distance",
+    "angle",
+    "minute",
+    "score_diff",
+    "situation",
+    "shot_type",
+    "last_action",
+    "zone",
+    "game_state",
+    "is_home",
+    "half"
+  ],
+  "n_train": 1228,
+  "n_test": 300,
+  "n_train_matches": 48,
+  "n_test_matches": 12,
+  "selection_metric": "cv_rmse_mean",
+  "best_model": "linear+logit",
+  "best_test_metrics": {
+    "mae": 0.04126154894936163,
+    "rmse": 0.08271314933527447,
+    "r2": 0.6431535310992003
+  },
+  "best_cv_metrics": {
+    "mae": 0.0401839728119058,
+    "rmse": 0.08188750055404372,
+    "r2": 0.7639130566794886
+  },
+  "reload_check": true,
+  "prediction_range": [
+    0.0010253414655108884,
+    0.8222053916708054
+  ],
+  "versions": {
+    "python": "3.12.10",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2"
+  }
+}

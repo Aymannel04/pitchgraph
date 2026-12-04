@@ -4,6 +4,7 @@ data/processed/*
 !data/**/.gitkeep
 models/*.pkl
 models/*.joblib
+models/test_predictions.csv
 .streamlit/secrets.toml
 .env
 __pycache__/

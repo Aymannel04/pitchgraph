@@ -37,6 +37,7 @@ paths:
   reports: reports
   figures: reports/figures
   models: models
+  model_figures: reports/figures/models
 
 outputs:
   course_file: football_shots.csv
@@ -46,6 +47,12 @@ outputs:
   quality_report: data_quality.md
   quality_json: data_quality.json
   download_log: download_log.json
+  best_model: best_xg_model.pkl
+  metrics: metrics.csv
+  cv_metrics: cv_metrics.csv
+  predictions: test_predictions.csv
+  permutation: permutation_importance.csv
+  model_card: model_summary.json
 
 model:
   target: understat_xg
@@ -54,3 +61,20 @@ model:
   numeric_features: [x, y, distance, angle, minute, score_diff]
   categorical_features: [situation, shot_type, last_action, zone, game_state, is_home, half]
   forbidden: [understat_xg, result, is_goal, shot_id, fixture_id, understat_id, player_id, player, assisted_by, assister_id]
+  # Paramètres de la Phase C (régression sur understat_xg).
+  cv_folds: 5
+  selection_metric: rmse          # le meilleur modèle est choisi sur la moyenne de validation croisée, jamais sur le test
+  min_category_frequency: 10      # catégories plus rares regroupées en "infrequent" par le OneHotEncoder
+  logit_eps: 0.001                # bornes [eps, 1-eps] avant la transformation logit de la cible
+  permutation_repeats: 10
+  estimators:
+    linear: {}
+    random_forest:
+      n_estimators: 400
+      min_samples_leaf: 5
+      max_features: 0.5
+    gradient_boosting:
+      n_estimators: 400
+      learning_rate: 0.03
+      max_depth: 3
+      subsample: 0.8

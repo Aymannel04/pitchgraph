@@ -54,6 +54,19 @@ Sorties :
 
 Tous les paramètres (URL, graine, taille d'échantillon, dimensions du terrain, variables du modèle) sont dans `config/config.yaml`.
 
+
+## Modélisation xG (Phase C)
+
+```bash
+python -m pitchgraph.models.train   # ou : make train
+```
+
+Régression de `understat_xg` : régression linéaire, forêt aléatoire, gradient boosting, chacun avec la cible brute (bornée à [0, 1]) et la cible logit. Séparation 80/20 par match, validation croisée `GroupKFold`, choix du meilleur modèle sur la validation croisée. Sorties : `models/best_xg_model.pkl` (pipeline complète), `models/metrics.csv`, `reports/figures/models/`. Détails et commentaires : `notebooks/03_modelisation.ipynb`.
+
+## Notebooks
+
+Les notebooks sont versionnés **exécutés, avec leurs sorties**. Pour les relancer : `make notebooks` (ou `jupyter nbconvert --to notebook --execute --inplace notebooks/<nom>.ipynb`).
+
 ## Features géométriques
 
 Terrain de référence 105 m × 68 m, but attaqué en `x = 1`, centre en `y = 0,5`.

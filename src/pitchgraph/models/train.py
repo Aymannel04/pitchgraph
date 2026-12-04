@@ -30,6 +30,8 @@ from pitchgraph.config import Config, load_config
 from pitchgraph.models.estimators import MODEL_NAMES, build_pipeline
 
 TARGET_TRANSFORMS = ("identity", "logit")
+# 6 décimales : assez pour comparer, et évite que le bruit de calcul parallèle (dernier chiffre) change les fichiers versionnés.
+CSV_FLOAT = "%.6f"
 
 
 def feature_columns(model_cfg: dict[str, Any]) -> list[str]:
@@ -131,8 +133,8 @@ def run(cfg: Config, make_figures: bool = True) -> dict[str, Any]:
     models_dir = cfg.path("models")
     best_path = cfg.file("models", "best_model")
     joblib.dump(best, best_path)
-    metrics.to_csv(cfg.file("models", "metrics"), index=False)
-    cv.to_csv(cfg.file("models", "cv_metrics"), index=False)
+    metrics.to_csv(cfg.file("models", "metrics"), index=False, float_format=CSV_FLOAT)
+    cv.to_csv(cfg.file("models", "cv_metrics"), index=False, float_format=CSV_FLOAT)
 
     # Contrôle après rechargement : la pipeline sauvegardée doit redonner exactement les mêmes prédictions.
     reloaded = joblib.load(best_path)
@@ -145,14 +147,14 @@ def run(cfg: Config, make_figures: bool = True) -> dict[str, Any]:
     predictions = test[[cfg["model"]["group"], "shot_id", "player", "team", "situation", "shot_type", "zone", target]].copy()
     for label, pipe in fitted.items():
         predictions[f"pred_{label}"] = pipe.predict(X_test)
-    predictions.to_csv(cfg.file("models", "predictions"), index=False)
+    predictions.to_csv(cfg.file("models", "predictions"), index=False, float_format=CSV_FLOAT)
 
     permutation = None
     if make_figures:
         from pitchgraph.models.evaluate import make_all_figures
 
         permutation = make_all_figures(cfg, metrics, best_label, best, X_test, y_test, fitted)
-        permutation.to_csv(cfg.file("models", "permutation"), index=False)
+        permutation.to_csv(cfg.file("models", "permutation"), index=False, float_format=CSV_FLOAT)
         print(f"[4/4] figures : {cfg.path('model_figures').relative_to(cfg.root)}")
 
     summary = {

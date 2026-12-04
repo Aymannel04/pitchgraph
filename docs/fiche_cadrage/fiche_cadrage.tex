@@ -1,0 +1,511 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\setmainfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+
+\usepackage[a4paper,margin=2.1cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc,shapes.symbols}
+\usepackage{pgfgantt}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{needspace}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\definecolor{pitch}{HTML}{1B5E20}
+\definecolor{pitchlight}{HTML}{E8F5E9}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{quiet}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{accent}{HTML}{C62828}
+\definecolor{accentlight}{HTML}{FDECEA}
+\definecolor{blueish}{HTML}{1565C0}
+\definecolor{bluelight}{HTML}{E3F2FD}
+\definecolor{amber}{HTML}{EF6C00}
+\definecolor{amberlight}{HTML}{FFF3E0}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.3em}
+
+\titleformat{\section}{\Large\bfseries\color{pitch}}{\thesection.}{0.6em}{}[\vspace{-2pt}{\color{rule}\titlerule}]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\normalfont\small\color{quiet}PitchGraph — Fiche de cadrage}
+\fancyhead[R]{\normalfont\small\color{quiet}Cognitive Computing et Graphes de Connaissances}
+\fancyfoot[C]{\normalfont\small\color{quiet}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=none,backgroundcolor=\color{pitchlight},xleftmargin=6pt,framexleftmargin=6pt,aboveskip=6pt,belowskip=6pt}
+
+\newtcolorbox{keybox}[1]{colback=pitchlight,colframe=pitch,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\bfseries,title=#1}
+\newtcolorbox{warnbox}[1]{colback=accentlight,colframe=accent,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\bfseries,title=#1}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+\vspace*{1.5cm}
+{\color{quiet}\large ESI Rabat — Filière ICSD\\Module : Cognitive Computing et Graphes de Connaissances\par}
+\vspace{1.6cm}
+{\color{pitch}\fontsize{34}{40}\selectfont\bfseries PitchGraph\par}
+\vspace{0.3cm}
+{\LARGE Football Cognitive Analytics\par}
+\vspace{0.3cm}
+{\large\color{quiet}Système intelligent d'analyse des performances tactiques\\et d'estimation de la qualité des occasions de but\par}
+\vspace{1.2cm}
+{\color{pitch}\rule{\linewidth}{1.2pt}}
+\vspace{0.4cm}
+
+{\Large\bfseries Fiche de cadrage\par}
+\vspace{0.3cm}
+\begin{tabularx}{\linewidth}{@{}>{\color{quiet}}l L@{}}
+Équipe & Ayman, Nasr, Badr, Aya \\
+Sujet & Projet 2 — Football Cognitive Analytics (cahier des charges imposé) \\
+Données & Understat, Premier League 2024/2025, distribuées par xGTables \\
+Version du document & 1.0 — 4 décembre 2026 \\
+\end{tabularx}
+
+\vfill
+\begin{keybox}{En une phrase}
+Un assistant de scouting qui analyse la Premier League à partir d'un graphe de connaissances et de son propre modèle xG. La V1 couvre 100\,\% du cahier des charges pour la note maximale. Les versions suivantes en font un projet portfolio.
+\end{keybox}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Identité du projet}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.6cm} L@{}}
+\toprule
+Sujet & Projet 2 — Football Cognitive Analytics, cahier des charges imposé par l'enseignant \\
+Nom de code & PitchGraph \\
+Équipe & Ayman, Nasr, Badr, Aya (4 personnes) \\
+Objectif 1 & Note maximale : V1 conforme à 100\,\% au cahier des charges (phases A à E) \\
+Objectif 2 & Projet vitrine : versions V2 à V5 publiées sur GitHub, démo en ligne \\
+Dépôt & \code{pitchgraph} (GitHub, compte \code{Aymannel04}, à créer) \\
+Règle d'or & Une version n'est commencée que lorsque la précédente est terminée et livrable \\
+\bottomrule
+\end{tabularx}
+
+\section{Contexte et problématique}
+
+L'analyse moderne du football exploite les données d'événements (tirs, passes, actions) pour comprendre les comportements tactiques et la qualité des occasions. L'indicateur central est l'\textbf{Expected Goals (xG)} : la probabilité qu'un tir se transforme en but, estimée à partir de sa position, de la distance et de l'angle au but, de la situation de jeu, de la partie du corps et de l'action qui précède.
+
+\begin{keybox}{Problématique (cahier des charges)}
+Comment exploiter les données des tirs et les relations entre les joueurs pour analyser les performances tactiques d'une équipe, comprendre les contributions individuelles et estimer la qualité des occasions de but à l'aide du Machine Learning et des graphes de connaissances ?
+\end{keybox}
+
+Le système passe de données sportives brutes à des connaissances exploitables selon trois dimensions :
+\begin{enumerate}
+  \item \textbf{Analyse et visualisation} des performances (individuelles, collectives, spatiales, situationnelles).
+  \item \textbf{Modélisation prédictive} de la qualité des occasions : régression supervisée sur \code{understat\_xg}.
+  \item \textbf{Représentation des connaissances} : graphe Neo4j des joueurs, équipes, matchs, tirs, situations et zones, interrogé en Cypher.
+\end{enumerate}
+
+\begin{warnbox}{Distinction obligatoire dans le rapport}
+Le modèle de la V1 apprend à reproduire le xG attribué par Understat. Il ne prédit pas le résultat réel du tir. Un modèle entraîné sur les buts réels n'arrive qu'en V2, clairement séparé.
+\end{warnbox}
+
+\section{Vision}
+
+\textbf{Pitch :} « Posez des questions sur la Premier League en langage naturel ; PitchGraph répond à partir d'un graphe de connaissances et de son propre modèle xG. »
+
+\begin{itemize}
+  \item \textbf{Pour la note.} La V1 livre exactement ce que demande le cahier des charges, avec une exécution irréprochable : rigueur méthodologique (pas de fuite de données, séparation par match), reproductibilité totale (\code{make all} depuis un clone propre), interface soignée et rapport structuré selon les 11 points imposés.
+  \item \textbf{Pour le portfolio.} Les versions V2 à V5 ajoutent ce qu'un recruteur data/ML remarque : un modèle xG entraîné sur les vrais buts et comparé à Understat, de la science des graphes (centralité, communautés, embeddings), un copilote GraphRAG et une application déployée.
+  \item \textbf{Une seule base de code, deux modes.} Le paramètre \code{mode} de \code{config.yaml} bascule entre le mode \code{course} (échantillon imposé de 1\,500 tirs) et le mode \code{full} (saison complète). Le rendu du cours reste toujours conforme.
+  \item \textbf{Chaque version est livrable seule.} Si le temps manque, on s'arrête à la dernière version terminée, sans rien de cassé.
+\end{itemize}
+
+\section{Périmètre et données}
+
+\subsection{Source}
+Données historiques Understat de la Premier League 2024/2025, distribuées au format CSV par xGTables (distributeur indépendant, non officiel ; Understat est cité comme source des statistiques).
+
+\begin{tabularx}{\linewidth}{@{}l L r@{}}
+\toprule
+\textbf{Fichier} & \textbf{Contenu et usage} & \textbf{Lignes} \\
+\midrule
+\code{shots.csv} & Tirs : match, minute, tireur, résultat, coordonnées, xG, situation, partie du corps, passeur, action précédente. Dataset principale. & 9\,878 \\
+\code{fixtures.csv} & Matchs : date, équipes, score, xG d'équipe. Jointure sur \code{fixture\_id}. & 380 \\
+\code{players.csv} & Joueurs : club, poste, statistiques de saison. & 562 \\
+\bottomrule
+\end{tabularx}
+
+\small URL : \url{https://www.xgtables.io/history/epl/2024/shots.csv} (idem \code{fixtures.csv}, \code{players.csv}). Page de la saison : \url{https://www.xgtables.io/understat-archive/premier-league/2024-25/}.\normalsize
+
+\subsection{Constats vérifiés sur les fichiers téléchargés}
+\begin{itemize}
+  \item 9\,878 tirs, 380 matchs, 20 équipes, 458 tireurs distincts ; aucun doublon de \code{shot\_id}.
+  \item Valeurs manquantes : \code{assisted\_by} sur 2\,501 tirs (25\,\%, tirs sans passeur), \code{last\_action} sur 1\,134 tirs. Aucune autre colonne incomplète.
+  \item 34 lignes \code{OwnGoal} : xG nul, coordonnées près du propre but, et \code{side} = équipe du joueur qui marque contre son camp. Avec cette convention, le score reconstitué depuis les tirs correspond à 100\,\% des scores de \code{fixtures.csv}.
+  \item Situations : OpenPlay, FromCorner, SetPiece, DirectFreekick, Penalty. Parties du corps : RightFoot, LeftFoot, Head, OtherBodyPart.
+  \item Il n'existe pas d'identifiant d'équipe : les équipes sont des noms. 12 joueurs ont changé de club en cours de saison (\code{club} = « Club A,Club B »).
+  \item \code{assisted\_by} contient un nom de joueur, pas un identifiant : la correspondance se fait par nom dans l'équipe du tireur.
+  \item Environ 26 tirs par match en moyenne (de 13 à 48).
+\end{itemize}
+
+\subsection{Échantillon et modes}
+Le cahier des charges impose entre 1\,000 et 2\,000 tirs (1\,500 recommandés), une graine fixe et un échantillon diversifié.
+
+\textbf{Choix retenu : tirage de matchs entiers.} Les matchs sont tirés au hasard (graine 42) jusqu'à atteindre 1\,500 tirs, en garantissant que les 20 équipes sont présentes. Justification : chaque match reste complet, ce qui rend possibles la séparation entraînement/test par match, le score au moment du tir et la chronologie xG d'un match, tout en conservant la diversité d'équipes, de joueurs et de situations (vérifiée et documentée).
+
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Mode} & \textbf{Données} & \textbf{Utilisé par} \\
+\midrule
+\code{course} & $\approx$ 1\,500 tirs, saison 2024/25 & V1 : rendu, rapport et soutenance \\
+\code{full} & 9\,878 tirs (+ saisons antérieures en V3) & V2 à V5 : portfolio \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Hors périmètre (interdit par le cahier des charges) :} dépôt complet, vidéos, données 360°, JSON de toutes les compétitions, copies multiples des données.
+
+\section{Architecture}
+
+\subsection{Vue d'ensemble}
+Le système suit les cinq modules imposés. Toutes les étapes lisent un seul fichier de configuration et écrivent des artefacts versionnés, ce qui rend chaque module testable seul.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  node distance=6mm and 8mm,
+  mod/.style={draw=pitch,line width=0.9pt,rounded corners=3pt,fill=pitchlight,align=center,minimum height=13mm,text width=#1},
+  mod/.default=38mm,
+  art/.style={draw=quiet,rounded corners=2pt,fill=white,align=center,font=\footnotesize\ttfamily,inner sep=3pt},
+  ext/.style={draw=amber,dashed,line width=0.8pt,rounded corners=3pt,fill=amberlight,align=center,font=\footnotesize,text width=33mm,minimum height=10mm},
+  flow/.style={-{Stealth[length=2.4mm]},line width=0.8pt,color=ink},
+  soft/.style={-{Stealth[length=2mm]},dashed,color=quiet}
+]
+\node[draw=quiet,rounded corners=3pt,align=center,minimum height=10mm,text width=60mm,fill=white] (src) {\textbf{xGTables / Understat}\\\footnotesize shots.csv · fixtures.csv · players.csv};
+
+\node[mod, below=of src] (m1) {\textbf{Module 1 — Collecte}\\\footnotesize téléchargement, cache, traçabilité};
+\node[art, right=10mm of m1] (raw) {data/raw/*.csv\\download\_log.json};
+
+\node[mod, below=of m1] (m2) {\textbf{Module 2 — Préparation}\\\footnotesize nettoyage, jointure, échantillon,\\features, EDA};
+\node[art, right=10mm of m2] (proc) {football\_shots.csv\\data\_quality.md};
+
+\node[mod=36mm, below left=9mm and -14mm of m2] (m3) {\textbf{Module 3 — IA}\\\footnotesize Pipeline scikit-learn\\LinReg · RF · GBR};
+\node[mod=36mm, below right=9mm and -14mm of m2] (m4) {\textbf{Module 4 — Graphe}\\\footnotesize Neo4j · Cypher\\repli NetworkX};
+
+\node[art, below=5mm of m3] (pkl) {best\_xg\_model.pkl\\metrics.csv};
+\node[art, below=5mm of m4] (cy) {import\_graph.py\\queries.cypher};
+
+\node[mod=84mm, below=26mm of $(m3)!0.5!(m4)$] (m5) {\textbf{Module 5 — Interface Streamlit}\\\footnotesize Dashboard · Shot Analysis · xG Prediction · Knowledge Graph};
+
+\node[draw=blueish,fill=bluelight,rounded corners=3pt,align=center,font=\footnotesize,text width=26mm,minimum height=12mm, left=12mm of m1] (cfg) {\textbf{config.yaml}\\mode course / full\\graine 42};
+
+\draw[flow] (src) -- (m1);
+\draw[flow] (m1) -- (m2);
+\draw[flow] (m2.south) -- ++(0,-4mm) -| (m3.north);
+\draw[flow] (m2.south) -- ++(0,-4mm) -| (m4.north);
+\draw[flow] (pkl.south) -- ++(0,-4mm) -| ($(m5.north)+(-14mm,0)$);
+\draw[flow] (cy.south) -- ++(0,-4mm) -| ($(m5.north)+(14mm,0)$);
+\draw[soft] (m1) -- (raw);
+\draw[soft] (m2) -- (proc);
+\draw[soft] (m3) -- (pkl);
+\draw[soft] (m4) -- (cy);
+\draw[soft] (cfg.south) |- (m2.west);
+\draw[soft] (cfg) -- (m1);
+
+\node[ext, right=8mm of m4] (gds) {\textbf{V3} — GDS : PageRank,\\Louvain, embeddings};
+\node[ext, left=8mm of m3] (v2) {\textbf{V2} — xG sur buts\\réels, calibration};
+\node[ext, right=8mm of m5] (rag) {\textbf{V4} — Copilote\\GraphRAG};
+\draw[soft,color=amber] (gds) -- (m4);
+\draw[soft,color=amber] (v2) -- (m3);
+\draw[soft,color=amber] (rag) -- (m5);
+\end{tikzpicture}}
+\end{center}
+{\small\color{quiet}En vert, les modules de la V1 imposés par le cahier des charges. En orange pointillé, les extensions des versions suivantes, branchées sur les modules existants sans les modifier.}
+
+\needspace{10cm}
+\subsection{Schéma du graphe de connaissances}
+Les six entités et sept relations du cahier des charges, plus une relation dérivée (en pointillé) qui relie directement passeur et tireur pour analyser les duos.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  ent/.style={draw=pitch,line width=0.9pt,fill=pitchlight,rounded corners=10pt,minimum width=27mm,minimum height=9mm,align=center},
+  prop/.style={font=\scriptsize\ttfamily,color=quiet,align=center},
+  rel/.style={-{Stealth[length=2.4mm]},line width=0.8pt},
+  lab/.style={font=\scriptsize\bfseries,fill=white,inner sep=1.5pt}
+]
+\node[ent] (player) at (0,0) {\textbf{Player}};
+\node[ent] (team) at (0,4) {\textbf{Team}};
+\node[ent] (match) at (7,4) {\textbf{Match}};
+\node[ent,fill=accentlight,draw=accent] (shot) at (7,0) {\textbf{Shot}};
+\node[ent] (sit) at (12.4,1.9) {\textbf{Situation}};
+\node[ent] (zone) at (12.4,-0.35) {\textbf{Zone}};
+
+\node[prop,below=1mm of player] {player\_id, name, position};
+\node[prop,above=1mm of team] {name};
+\node[prop,above=1mm of match] {fixture\_id, date, score, home\_xg, away\_xg};
+\node[prop,below=1mm of shot] {shot\_id, minute, x, y, distance, angle,\\understat\_xg, result, shot\_type, game\_state};
+\node[prop,above=1mm of sit] {name};
+\node[prop,below=1mm of zone] {name, zone\_3};
+
+\draw[rel] (player) -- node[lab] {PLAYS\_FOR} (team);
+\draw[rel] (team) -- node[lab] {PARTICIPATES\_IN \{side, goals\}} (match);
+\draw[rel] (player.15) -- node[lab] {TAKES\_SHOT} (shot.165);
+\draw[rel] (player.-15) -- node[lab] {ASSISTS} (shot.-165);
+\draw[rel] (shot) -- node[lab] {OCCURS\_IN} (match);
+\draw[rel] (shot) -- node[lab] {HAS\_SITUATION} (sit);
+\draw[rel] (shot) -- node[lab] {LOCATED\_IN} (zone);
+\draw[rel,dashed,color=accent] (player.165) .. controls +(-2.4,0.9) and +(-2.4,-0.9) .. node[lab,left,text=accent] {ASSISTED\_TO \{n, xg\}} (player.195);
+\end{tikzpicture}}
+\end{center}
+
+\subsection{Flux de données de la V1}
+\begin{enumerate}
+  \item \textbf{download} : télécharge les 3 CSV dans \code{data/raw}, consigne URL, date et empreinte SHA-256.
+  \item \textbf{clean} : types, doublons, bornes (coordonnées et xG dans [0, 1], minute ≤ 130), catégories manquantes → \code{Unknown}, séparation des \code{OwnGoal}.
+  \item \textbf{join} : jointure tirs–matchs sur \code{fixture\_id} ; équipe du tireur et adversaire déduits de \code{side} ; passeur rattaché par nom.
+  \item \textbf{features} : distance, angle, zones, score au moment du tir, domicile/extérieur, mi-temps.
+  \item \textbf{sample} : tirage de matchs entiers (graine 42), contrôle de diversité.
+  \item \textbf{quality} : rapport \code{reports/data\_quality.md} généré automatiquement (avant/après, manquants, contrôles).
+\end{enumerate}
+
+\section{Feuille de route par versions}
+
+Chaque version a une porte de sortie : elle est terminée quand son critère est rempli, et le projet peut s'arrêter là sans rien de cassé.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\small,
+  ver/.style={draw=#1,line width=0.9pt,fill=#1!10,rounded corners=3pt,minimum height=15mm,text width=27mm,align=center},
+  gate/.style={diamond,draw=ink,fill=white,inner sep=1.6pt,minimum size=5mm}
+]
+\node[ver=pitch] (v1) at (0,0) {\textbf{V1}\\Conformité totale\\\footnotesize 2 semaines};
+\node[ver=blueish] (v2) at (3.35,0) {\textbf{V2}\\Analytique avancée\\\footnotesize +1 semaine};
+\node[ver=blueish] (v3) at (6.7,0) {\textbf{V3}\\Graph Data Science\\\footnotesize +1 semaine};
+\node[ver=amber] (v4) at (10.05,0) {\textbf{V4}\\Copilote GraphRAG\\\footnotesize +1 semaine};
+\node[ver=amber] (v5) at (13.4,0) {\textbf{V5}\\Industrialisation\\\footnotesize +3 à 5 jours};
+\foreach \a/\b in {v1/v2,v2/v3,v3/v4,v4/v5} {\draw[-{Stealth},line width=0.8pt] (\a) -- (\b); \node[gate] at ($(\a.east)!0.5!(\b.west)$) {};}
+\node[font=\scriptsize,color=quiet,align=center,below=2mm of v1] {note maximale\\rendu du cours};
+\node[font=\scriptsize,color=quiet,align=center,below=2mm of v3] {projet portfolio\\solide};
+\node[font=\scriptsize,color=quiet,align=center,below=2mm of v5] {projet vitrine\\déployé};
+\end{tikzpicture}
+\end{center}
+{\small\color{quiet}Losanges : portes de sortie. Les durées sont indicatives et s'ajustent à la date de rendu réelle.}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{1.0cm} L >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+& \textbf{Contenu} & \textbf{Terminé quand} \\
+\midrule
+V1 & Phases A à E du cahier des charges, avec finitions : angle exact, zones issues des marquages du terrain, score au moment du tir, Pipeline scikit-learn, séparation \code{GroupShuffleSplit} par match + \code{GroupKFold}, 3 modèles, \code{best\_xg\_model.pkl}, graphe Neo4j (repli NetworkX), 5 requêtes imposées + 3 requêtes bonus, Streamlit en 4 espaces, carte de chaleur xG du modèle, rapport et README. & Tous les livrables du cahier des charges sont présents et \code{make all} relance tout depuis un clone propre. \\
+V2 & Mode \code{full} (9\,878 tirs). Modèle xG entraîné sur les buts réels (classification : régression logistique, HistGradientBoosting), calibration, log-loss et Brier comparés à Understat. Terrain cliquable pour estimer un tir, chronologie xG par match, fiche joueur, sur/sous-performance (buts − xG). & Tableau « notre xG vs Understat » publié et 3 nouveaux écrans dans l'app. \\
+V3 & Neo4j Graph Data Science : PageRank et betweenness sur le réseau passeur → tireur, communautés Louvain, embeddings FastRP pour « joueurs similaires à X ». Profils de style d'équipes et relation \code{SIMILAR\_TO}. Saisons antérieures si disponibles. & Le recommandeur de joueurs similaires fonctionne dans l'app. \\
+V4 & Copilote GraphRAG : question en langage naturel → requête Cypher (schéma + exemples), validation en lecture seule, exécution, réponse appuyée sur les résultats. Jeu de 30 questions de test avec réponses attendues. & Le taux de réussite est mesuré sur le jeu de test et affiché dans le README. \\
+V5 & Docker Compose (Neo4j + app), tests \code{pytest}, CI GitHub Actions, déploiement Streamlit Community Cloud + Neo4j AuraDB Free, README avec GIF, model card, article LinkedIn. & Démo publique accessible par lien, CI verte. \\
+\bottomrule
+\end{tabularx}
+
+\section{Détail technique de la V1}
+
+\subsection*{Phase A — Collecte et préparation}
+\begin{itemize}
+  \item Pipeline Python reproductible (\code{python -m pitchgraph.pipeline}) plutôt qu'un notebook : le notebook 01 se contente de l'appeler et de commenter les résultats.
+  \item Réponses aux questions d'exploration initiale calculées automatiquement dans le rapport qualité.
+  \item Traitement justifié par catégorie de manquants : \code{assisted\_by} absent = tir sans passeur (information, pas erreur) ; \code{last\_action} absent → catégorie \code{Unknown}.
+  \item \code{OwnGoal} exclus de la modélisation (ce ne sont pas des tirs), conservés pour reconstituer le score.
+  \item Livrable : \code{data/processed/football\_shots.csv} + \code{reports/data\_quality.md}.
+\end{itemize}
+
+\subsection*{Phase B — Analyse exploratoire et feature engineering}
+\begin{itemize}
+  \item Les 5 visualisations imposées (carte des tirs, histogramme xG, tirs par situation, xG moyen par partie du corps, matrice de corrélation), plus les analyses temporelle, individuelle, collective, spatiale et situationnelle, chacune commentée.
+  \item Terrain de référence 105 m × 68 m, but attaqué en $x = 1$, centre en $y = 0{,}5$ :
+\end{itemize}
+\begin{equation*}
+d_X = 105\,(1 - x), \qquad d_Y = 68\,(y - 0{,}5), \qquad \text{distance} = \sqrt{d_X^2 + d_Y^2}
+\end{equation*}
+\begin{itemize}
+  \item Angle sous lequel le tireur voit les deux poteaux (but de 7,32 m, demi-largeur $a = 3{,}66$ m) :
+\end{itemize}
+\begin{equation*}
+\theta = \operatorname{atan2}\!\left(2a\,d_X,\; d_X^2 + d_Y^2 - a^2\right) \in [0, \pi]
+\end{equation*}
+\begin{itemize}
+  \item Vérifié par tests unitaires : $\theta = \pi$ sur la ligne de but entre les poteaux, angle maximal face au but, angle décroissant avec la distance, symétrie gauche/droite.
+  \item Zones fondées sur les marquages réels : surface de but ($d_X \le 5{,}5$, $|d_Y| \le 9{,}16$), surface centrale ($d_X \le 16{,}5$, $|d_Y| \le 9{,}16$), surface excentrée ($d_X \le 16{,}5$, $|d_Y| \le 20{,}16$), entrée de surface ($d_X \le 25$), longue distance. Regroupées en 3 zones (proche, intermédiaire, éloignée) comme le suggère le cahier des charges.
+  \item Variables de contexte disponibles avant le tir : score au moment du tir (mène / égalité / mené), domicile / extérieur, mi-temps.
+\end{itemize}
+
+\subsection*{Phase C — Modélisation par régression}
+\begin{itemize}
+  \item Cible \code{understat\_xg}. Entrées : $x$, $y$, distance, angle, minute, situation, \code{shot\_type}, \code{last\_action}, plus le contexte. Interdits, et vérifiés par un test automatique : \code{understat\_xg}, \code{result}, identifiants, nom du joueur.
+  \item \code{ColumnTransformer} (imputation, \code{OneHotEncoder}, normalisation pour la régression linéaire) intégré dans une seule \code{Pipeline}.
+  \item Séparation 80/20 \textbf{par match} (\code{GroupShuffleSplit} sur \code{fixture\_id}) ; validation croisée \code{GroupKFold} sur l'entraînement.
+  \item LinearRegression, RandomForestRegressor, GradientBoostingRegressor ; MAE, RMSE, R² ; prédictions bornées à [0, 1] ; essai d'une transformation logit de la cible (\code{TransformedTargetRegressor}).
+  \item Graphiques : tableau comparatif, xG de référence vs estimé, erreurs, importance des variables (native + permutation).
+  \item Sauvegarde \code{models/best\_xg\_model.pkl} (pipeline complète), testée après rechargement.
+\end{itemize}
+
+\subsection*{Phase D — Graphe de connaissances}
+\begin{itemize}
+  \item Neo4j Community via Docker (un seul \code{docker run}) ; repli NetworkX + pyvis si une machine ne peut pas l'installer, ce que le cahier des charges autorise.
+  \item Import idempotent : contraintes d'unicité, \code{MERGE}, nœuds avant relations, contrôle des volumes après import.
+  \item 5 requêtes imposées (tirs, xG cumulé, passeurs, xG moyen par équipe, zones dangereuses) + 3 bonus : duos passeur-tireur, sur/sous-performance buts − xG, profil d'équipe par situation.
+\end{itemize}
+
+\subsection*{Phase E — Application Streamlit}
+\begin{itemize}
+  \item Quatre espaces imposés : Dashboard, Shot Analysis, xG Prediction, Knowledge Graph.
+  \item La prédiction charge \code{best\_xg\_model.pkl} et applique exactement le même prétraitement ; elle affiche le xG, son interprétation et la carte de chaleur xG du modèle.
+  \item Identifiants Neo4j dans \code{.streamlit/secrets.toml} (jamais versionné) ; messages d'erreur clairs si la base ou le modèle est indisponible.
+\end{itemize}
+
+\section{Organisation de l'équipe}
+
+\subsection{Rôles (proposition à valider ensemble)}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{4.2cm} L@{}}
+\toprule
+\textbf{Membre} & \textbf{Rôle V1} & \textbf{Responsabilités} \\
+\midrule
+Ayman & Chef de projet, lead technique & Architecture, dépôt et revues de code, Phase C (modèles), intégration finale. V4 (GraphRAG) et V5 (CI, déploiement). \\
+Nasr & Données et features & Phase A (pipeline, qualité, échantillon), features géométriques et de contexte, notebook 01. V2 (modèle sur buts réels, calibration). \\
+Badr & Graphe de connaissances & Phase D : schéma, import Neo4j, requêtes Cypher, repli NetworkX, captures. V3 (Graph Data Science, embeddings). \\
+Aya & Analyse et interface & Phase B (EDA, visualisations commentées), Phase E (Streamlit), coordination du rapport. V2 (terrain cliquable, chronologie xG, fiche joueur). \\
+\bottomrule
+\end{tabularx}
+
+Chacun relit le travail d'un autre membre, et chacun doit pouvoir présenter une partie qui n'est pas la sienne le jour de la soutenance.
+
+\subsection{Méthode de travail}
+\begin{itemize}
+  \item \textbf{Git} : branche \code{main} protégée, une branche par tâche (\code{feat/…}, \code{fix/…}), pull request relue par un autre membre avant fusion.
+  \item \textbf{Suivi} : un tableau GitHub Projects (À faire / En cours / En revue / Terminé), une issue par tâche, une étiquette par version (\code{v1} … \code{v5}).
+  \item \textbf{Conventions} : aucune donnée ni secret dans Git ; chemins et paramètres uniquement dans \code{config.yaml} ; graine 42 partout ; notebooks numérotés \code{01\_} à \code{04\_}, sorties effacées avant commit.
+  \item \textbf{Rituels} : point de 15 minutes tous les deux jours, revue de fin de phase aux jalons, revue croisée complète avant la soutenance.
+\end{itemize}
+
+\clearpage
+\section{Planning de la V1}
+Planning sur 14 jours ouvrés, à caler sur la date de rendu réelle. Les jalons sont des portes : on ne passe pas au bloc suivant tant que le jalon n'est pas atteint.
+
+\begin{center}
+\begin{ganttchart}[
+  hgrid, vgrid={*1{draw=rule, line width=0.3pt}},
+  x unit=0.78cm, y unit chart=0.62cm,
+  title height=1,
+  title label font=\footnotesize\bfseries,
+  bar label font=\footnotesize,
+  bar/.append style={fill=pitchlight, draw=pitch},
+  group/.append style={fill=pitch},
+  milestone/.append style={fill=accent, draw=accent},
+  milestone label font=\footnotesize\bfseries\color{accent},
+  bar height=0.55
+]{1}{14}
+\gantttitlelist{1,...,14}{1} \\
+\ganttbar{A — Collecte, qualité (Nasr)}{1}{2} \\
+\ganttbar{B — EDA, features (Aya, Nasr)}{2}{5} \\
+\ganttmilestone{Données figées}{5} \\
+\ganttbar{C — Modèles (Ayman)}{5}{9} \\
+\ganttbar{D — Graphe Neo4j (Badr)}{4}{9} \\
+\ganttmilestone{Modèle et graphe gelés}{9} \\
+\ganttbar{E — Streamlit (Aya, Ayman)}{8}{12} \\
+\ganttbar{Rapport (tous, Aya)}{10}{13} \\
+\ganttmilestone{Gel du code}{12} \\
+\ganttbar{Revue croisée, répétition}{13}{14} \\
+\ganttmilestone{Soutenance}{14}
+\end{ganttchart}
+\end{center}
+
+\section{Stack technique et structure du dépôt}
+
+\subsection{Stack}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+\textbf{Domaine} & \textbf{Outils} & \textbf{Version} \\
+\midrule
+Langage & Python 3.10+, VS Code, Jupyter & V1 \\
+Données & Pandas, NumPy, PyYAML, PyArrow & V1 \\
+Visualisation & Matplotlib, Seaborn, Plotly & V1 \\
+ML & scikit-learn, Joblib & V1 \\
+Graphe & Neo4j Community (Docker), Cypher, NetworkX, pyvis & V1 \\
+Interface & Streamlit & V1 \\
+Qualité & pytest, ruff & V1 \\
+Avancé & LightGBM, Neo4j GDS, LLM (API ou Ollama) & V2–V4 \\
+Diffusion & Docker Compose, GitHub Actions, Streamlit Cloud, AuraDB Free & V5 \\
+\bottomrule
+\end{tabularx}
+
+\needspace{11cm}
+\subsection{Structure du dépôt}
+\begin{lstlisting}
+pitchgraph/
+|-- config/config.yaml           parametres, URL, mode course/full, graine
+|-- data/                        raw | interim | processed (non versionnees)
+|-- docs/fiche_cadrage/          cette fiche (LaTeX + PDF)
+|-- notebooks/                   01_collecte_qualite ... 04_graphe
+|-- src/pitchgraph/
+|   |-- data/                    download, clean, join, sample, quality
+|   |-- features/                geometry, context, build
+|   |-- models/                  train, evaluate (Phase C)
+|   |-- graph/                   import_neo4j, queries.cypher (Phase D)
+|   `-- pipeline.py              orchestration Phases A et B
+|-- app/                         Streamlit (Phase E)
+|-- models/                      best_xg_model.pkl, metrics.csv
+|-- reports/                     data_quality.md, figures/, rapport
+|-- tests/                       tests unitaires et anti-fuite
+|-- Makefile                     make data | train | graph | app | all
+|-- requirements.txt
+`-- README.md
+\end{lstlisting}
+
+\section{Risques et parades}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm} L@{}}
+\toprule
+\textbf{Risque} & \textbf{Parade} \\
+\midrule
+Lien xGTables modifié ou indisponible & URL dans \code{config.yaml}, copie locale dans \code{data/raw}, date et empreinte consignées \\
+Installation de Neo4j difficile sur un PC & Neo4j via Docker ; repli NetworkX autorisé par le cahier des charges \\
+Fuite de données & Séparation par match, liste de variables interdites vérifiée par un test automatique \\
+R² modeste (xG concentré près de 0) & Transformation logit testée, MAE et RMSE commentés, limites expliquées dans le rapport \\
+Joueurs transférés en cours de saison & Équipe du tireur déduite match par match via \code{side} ; \code{PLAYS\_FOR} porte le nombre de tirs \\
+Passeur identifié par son nom & Correspondance par nom dans l'équipe du tireur ; cas non résolus listés dans le rapport qualité \\
+Les versions suivantes débordent sur la V1 & Aucune branche V2 avant le gel du code V1 (jalon J12) \\
+Dépendance à une seule personne & Revues croisées ; chacun sait présenter une autre partie que la sienne \\
+\bottomrule
+\end{tabularx}
+
+\needspace{7cm}
+\section{Correspondance livrables du cahier des charges et dépôt}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Phase} & \textbf{Livrable exigé} & \textbf{Emplacement} \\
+\midrule
+A & Scripts, description, \code{football\_shots.csv}, rapport qualité & \code{src/pitchgraph/data}, \code{data/processed}, \code{reports/data\_quality.md} \\
+B & Notebook EDA, visualisations commentées, variables créées & \code{notebooks/02\_eda\_features.ipynb}, \code{src/pitchgraph/features}, \code{reports/figures} \\
+C & Notebook, 3 modèles, comparatif, graphiques, modèle sauvegardé & \code{notebooks/03\_modelisation.ipynb}, \code{models/} \\
+D & Schéma, scripts d'import, requêtes, captures & \code{src/pitchgraph/graph}, \code{reports/figures/graph} \\
+E & Code de l'app, captures, instructions & \code{app/}, \code{README.md} \\
+Final & Rapport (11 points), README & \code{reports/rapport.pdf}, \code{README.md} \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

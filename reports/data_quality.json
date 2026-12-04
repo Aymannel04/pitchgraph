@@ -1,0 +1,166 @@
+{
+  "mode": "course",
+  "seed": 42,
+  "unknown": "Unknown",
+  "download_log": {
+    "shots": {
+      "url": "https://www.xgtables.io/history/epl/2024/shots.csv",
+      "downloaded_at": "2026-12-04T03:19:04+00:00",
+      "rows": 9878,
+      "bytes": 1626201,
+      "sha256": "7325d5a88712af303bdbed4721bfcb86b805706e32be17e041c4301ac178bf9a"
+    },
+    "fixtures": {
+      "url": "https://www.xgtables.io/history/epl/2024/fixtures.csv",
+      "downloaded_at": "2026-12-04T03:19:05+00:00",
+      "rows": 380,
+      "bytes": 51333,
+      "sha256": "a8b81da53d3260d5465fc920afa57c2f3f8f5c3e9ac5936183b420d42d677ca9"
+    },
+    "players": {
+      "url": "https://www.xgtables.io/history/epl/2024/players.csv",
+      "downloaded_at": "2026-12-04T03:19:05+00:00",
+      "rows": 562,
+      "bytes": 90515,
+      "sha256": "b9597487d66f2ad3da81faa3f7019cd53b53b260caa6688c059a20135ddad18c"
+    }
+  },
+  "exploration": {
+    "shots": 9878,
+    "players": 458,
+    "matches": 380,
+    "situations": [
+      "DirectFreekick",
+      "FromCorner",
+      "OpenPlay",
+      "Penalty",
+      "SetPiece"
+    ],
+    "xg_min": 0.0,
+    "xg_max": 0.9793221354484558,
+    "missing": {
+      "assisted_by": 2501,
+      "last_action": 1134
+    }
+  },
+  "clean_log": [
+    {
+      "step": "doublons exacts",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "lignes strictement identiques"
+    },
+    {
+      "step": "doublons shot_id",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "un seul enregistrement par identifiant de tir"
+    },
+    {
+      "step": "champs obligatoires manquants",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "fixture_id, shot_id, player_id, minute, x, y, understat_xg, side, result, situation, shot_type"
+    },
+    {
+      "step": "valeurs incohérentes",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "x, y, xG dans [0, 1], minute dans [0, 130], side dans {h, a}"
+    },
+    {
+      "step": "buts contre son camp",
+      "before": 9878,
+      "after": 9844,
+      "removed": 34,
+      "detail": "séparés : pas des tirs, conservés pour reconstituer le score"
+    }
+  ],
+  "join": {
+    "shots_without_match": 0
+  },
+  "assists": {
+    "assists_total": 7377,
+    "assists_resolved": 7377,
+    "assists_unresolved_names": []
+  },
+  "score_match": 1.0,
+  "transfers": 12,
+  "sample": {
+    "method": "matchs entiers tirés au hasard jusqu'à atteindre la cible, couverture des équipes garantie",
+    "seed": 42,
+    "target_shots": 1500,
+    "shots": 1528,
+    "matches": 60,
+    "teams": 20,
+    "teams_total": 20,
+    "players": 328,
+    "fixture_ids": [
+      19134453,
+      19134455,
+      19134461,
+      19134477,
+      19134479,
+      19134498,
+      19134499,
+      19134503,
+      19134504,
+      19134506,
+      19134511,
+      19134514,
+      19134517,
+      19134530,
+      19134539,
+      19134560,
+      19134568,
+      19134580,
+      19134584,
+      19134585,
+      19134587,
+      19134591,
+      19134596,
+      19134597,
+      19134599,
+      19134601,
+      19134609,
+      19134617,
+      19134621,
+      19134625,
+      19134638,
+      19134644,
+      19134870,
+      19134872,
+      19134876,
+      19134882,
+      19134884,
+      19134910,
+      19134911,
+      19134915,
+      19134916,
+      19134921,
+      19134922,
+      19134923,
+      19134927,
+      19134937,
+      19134949,
+      19134950,
+      19134968,
+      19134976,
+      19134979,
+      19134987,
+      19134988,
+      19134998,
+      19135007,
+      19135021,
+      19135032,
+      19135037,
+      19135042,
+      19135047
+    ]
+  },
+  "output": "data/processed/football_shots.csv"
+}

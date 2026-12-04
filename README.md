@@ -1,0 +1,81 @@
+# PitchGraph — Football Cognitive Analytics
+
+Système intelligent d'analyse des performances tactiques et d'estimation de la qualité des occasions de but (xG), fondé sur le Machine Learning et un graphe de connaissances.
+
+Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rabat.
+Équipe : Ayman, Nasr, Badr, Aya. Fiche de cadrage : [`docs/fiche_cadrage/fiche_cadrage.pdf`](docs/fiche_cadrage/fiche_cadrage.pdf).
+
+## État d'avancement
+
+| Version | Contenu | État |
+|---|---|---|
+| V1 | Cahier des charges complet (phases A à E) | Phase A et features en place |
+| V2 | xG entraîné sur les buts réels, calibration, nouveaux écrans | À venir |
+| V3 | Graph Data Science : centralité, communautés, joueurs similaires | À venir |
+| V4 | Copilote GraphRAG (question → Cypher) | À venir |
+| V5 | Docker, CI, déploiement | À venir |
+
+## Installation
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
+pip install -r requirements.txt
+pip install -e .
+```
+
+## Pipeline de données (Phase A + features)
+
+```bash
+python -m pitchgraph.pipeline              # mode course : ~1 500 tirs (rendu du cours)
+python -m pitchgraph.pipeline --mode full  # saison complète : 9 844 tirs
+python -m pitchgraph.pipeline --force-download
+```
+
+Avec `make` : `make data`, `make data-full`, `make test`.
+
+Étapes :
+
+1. **Collecte** : télécharge `shots.csv`, `fixtures.csv`, `players.csv` (xGTables / Understat, EPL 2024/25) dans `data/raw`, avec URL, date et SHA-256 dans `download_log.json`.
+2. **Nettoyage** : doublons, types, bornes, valeurs manquantes, séparation des buts contre son camp.
+3. **Jointure** : tirs ↔ matchs (`fixture_id`), équipe du tireur via `side`, passeur rattaché à un `player_id`.
+4. **Features** : distance, angle, zones du terrain, score au moment du tir, mi-temps, tranche de minutes.
+5. **Échantillon** : matchs entiers tirés avec la graine 42 jusqu'à 1 500 tirs, 20 équipes garanties.
+
+Sorties :
+
+| Fichier | Contenu |
+|---|---|
+| `data/processed/football_shots.csv` | Échantillon du cours (livrable A) |
+| `data/processed/football_shots_full.csv` | Saison complète (mode `full`) |
+| `data/interim/shots_full_features.csv` | Tous les tirs avec features |
+| `reports/data_quality.md` | Rapport qualité généré automatiquement |
+
+Tous les paramètres (URL, graine, taille d'échantillon, dimensions du terrain, variables du modèle) sont dans `config/config.yaml`.
+
+## Features géométriques
+
+Terrain de référence 105 m × 68 m, but attaqué en `x = 1`, centre en `y = 0,5`.
+
+- `dist_x = 105 (1 − x)`, `dist_y = 68 (y − 0,5)`, `distance = √(dist_x² + dist_y²)`
+- `angle = atan2(7,32 · dist_x, dist_x² + dist_y² − 3,66²)` : angle sous lequel le tireur voit les deux poteaux, dans [0, π]
+- `zone` : `six_yard_box`, `central_box`, `wide_box`, `edge_of_box`, `long_range` (marquages réels) ; `zone_3` : `close`, `intermediate`, `far`
+
+## Structure
+
+```
+config/        paramètres du projet
+data/          raw, interim, processed (non versionnés)
+docs/          fiche de cadrage (LaTeX + PDF)
+notebooks/     01_collecte_qualite … 04_graphe
+src/pitchgraph data/, features/, models/, graph/, pipeline.py
+app/           application Streamlit (Phase E)
+models/        modèle sauvegardé (Phase C)
+reports/       rapport qualité, figures
+tests/         tests unitaires et anti-fuite
+```
+
+## Source des données
+
+Statistiques [Understat](https://understat.com), distribuées par [xGTables](https://www.xgtables.io/understat-archive/premier-league/2024-25/) (distributeur indépendant, non officiel).

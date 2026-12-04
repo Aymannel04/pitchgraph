@@ -1,0 +1,95 @@
+{
+  "mode": "full",
+  "seed": 42,
+  "unknown": "Unknown",
+  "download_log": {
+    "shots": {
+      "url": "https://www.xgtables.io/history/epl/2024/shots.csv",
+      "downloaded_at": "2026-12-04T03:19:04+00:00",
+      "rows": 9878,
+      "bytes": 1626201,
+      "sha256": "7325d5a88712af303bdbed4721bfcb86b805706e32be17e041c4301ac178bf9a"
+    },
+    "fixtures": {
+      "url": "https://www.xgtables.io/history/epl/2024/fixtures.csv",
+      "downloaded_at": "2026-12-04T03:19:05+00:00",
+      "rows": 380,
+      "bytes": 51333,
+      "sha256": "a8b81da53d3260d5465fc920afa57c2f3f8f5c3e9ac5936183b420d42d677ca9"
+    },
+    "players": {
+      "url": "https://www.xgtables.io/history/epl/2024/players.csv",
+      "downloaded_at": "2026-12-04T03:19:05+00:00",
+      "rows": 562,
+      "bytes": 90515,
+      "sha256": "b9597487d66f2ad3da81faa3f7019cd53b53b260caa6688c059a20135ddad18c"
+    }
+  },
+  "exploration": {
+    "shots": 9878,
+    "players": 458,
+    "matches": 380,
+    "situations": [
+      "DirectFreekick",
+      "FromCorner",
+      "OpenPlay",
+      "Penalty",
+      "SetPiece"
+    ],
+    "xg_min": 0.0,
+    "xg_max": 0.9793221354484558,
+    "missing": {
+      "assisted_by": 2501,
+      "last_action": 1134
+    }
+  },
+  "clean_log": [
+    {
+      "step": "doublons exacts",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "lignes strictement identiques"
+    },
+    {
+      "step": "doublons shot_id",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "un seul enregistrement par identifiant de tir"
+    },
+    {
+      "step": "champs obligatoires manquants",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "fixture_id, shot_id, player_id, minute, x, y, understat_xg, side, result, situation, shot_type"
+    },
+    {
+      "step": "valeurs incohérentes",
+      "before": 9878,
+      "after": 9878,
+      "removed": 0,
+      "detail": "x, y, xG dans [0, 1], minute dans [0, 130], side dans {h, a}"
+    },
+    {
+      "step": "buts contre son camp",
+      "before": 9878,
+      "after": 9844,
+      "removed": 34,
+      "detail": "séparés : pas des tirs, conservés pour reconstituer le score"
+    }
+  ],
+  "join": {
+    "shots_without_match": 0
+  },
+  "assists": {
+    "assists_total": 7377,
+    "assists_resolved": 7377,
+    "assists_unresolved_names": []
+  },
+  "score_match": 1.0,
+  "transfers": 12,
+  "sample": null,
+  "output": "data/processed/football_shots_full.csv"
+}

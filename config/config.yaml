@@ -1,0 +1,56 @@
+project: pitchgraph
+mode: course
+seed: 42
+
+source:
+  provider: Understat
+  distributor: xGTables
+  competition: epl
+  season: 2024
+  season_label: "2024/25"
+  base_url: "https://www.xgtables.io/history/{competition}/{season}"
+  files: [shots, fixtures, players]
+
+sample:
+  target_shots: 1500
+  min_shots: 1000
+  max_shots: 2000
+
+pitch:
+  length_m: 105.0
+  width_m: 68.0
+  goal_width_m: 7.32
+  six_yard_depth_m: 5.5
+  six_yard_half_width_m: 9.16
+  box_depth_m: 16.5
+  box_half_width_m: 20.16
+  edge_depth_m: 25.0
+
+cleaning:
+  max_minute: 130
+  unknown_label: Unknown
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reports: reports
+  figures: reports/figures
+  models: models
+
+outputs:
+  course_file: football_shots.csv
+  full_file: football_shots_full.csv
+  interim_file: shots_full_features.csv
+  own_goals_file: own_goals.csv
+  quality_report: data_quality.md
+  quality_json: data_quality.json
+  download_log: download_log.json
+
+model:
+  target: understat_xg
+  group: fixture_id
+  test_size: 0.2
+  numeric_features: [x, y, distance, angle, minute, score_diff]
+  categorical_features: [situation, shot_type, last_action, zone, game_state, is_home, half]
+  forbidden: [understat_xg, result, is_goal, shot_id, fixture_id, understat_id, player_id, player, assisted_by, assister_id]

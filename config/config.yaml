@@ -38,6 +38,7 @@ paths:
   figures: reports/figures
   models: models
   model_figures: reports/figures/models
+  eda_figures: reports/figures/eda
 
 outputs:
   course_file: football_shots.csv
@@ -53,6 +54,14 @@ outputs:
   predictions: test_predictions.csv
   permutation: permutation_importance.csv
   model_card: model_summary.json
+
+eda:
+  top_n: 15                 # nombre de joueurs / équipes affichés dans les classements
+  min_player_shots: 8       # seuil pour comparer le xG moyen des joueurs (évite les moyennes sur 1 ou 2 tirs)
+  big_chance_xg: 0.3        # tir considéré comme « grosse occasion » au-delà de ce xG (convention usuelle en analyse football)
+  minute_bin: 5             # largeur des tranches de minutes pour l'histogramme temporel
+  hexbin_gridsize: 18       # finesse de la carte de chaleur du xG moyen
+  hexbin_min_shots: 3       # une case de la carte n'est colorée que si elle contient au moins ce nombre de tirs
 
 model:
   target: understat_xg

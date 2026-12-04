@@ -55,6 +55,14 @@ Sorties :
 Tous les paramètres (URL, graine, taille d'échantillon, dimensions du terrain, variables du modèle) sont dans `config/config.yaml`.
 
 
+## Analyse exploratoire (Phase B)
+
+```bash
+python -m pitchgraph.analysis.eda   # ou : make eda
+```
+
+Écrit 11 figures dans `reports/figures/eda/` : les 5 visualisations imposées (carte des tirs, histogramme du xG, tirs par situation, xG moyen par partie du corps, matrice de corrélation) et les analyses temporelle, individuelle, collective, spatiale et situationnelle. Commentaires, vérification de l'angle et justification des variables : `notebooks/02_eda_features.ipynb`. Collecte et qualité pas à pas : `notebooks/01_collecte_qualite.ipynb`.
+
 ## Modélisation xG (Phase C)
 
 ```bash

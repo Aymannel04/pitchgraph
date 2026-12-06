@@ -98,6 +98,13 @@ graph:
   batch_size: 500                 # nombre de lignes par UNWIND lors de l'import
   top_n: 10                       # nombre de lignes par défaut des requêtes de classement
   viz_max_nodes: 150              # taille maximale d'un sous-graphe affiché (lisibilité)
+  connection_timeout_s: 2.0       # délai de connexion avant repli en mode auto (D2)
+  example_player: Mohamed Salah  # joueur montré dans le notebook 04 (D2)
+  network_html: player_network.html
+  network_png: player_network.png
+  fixtures_file: fixtures.csv     # métadonnées brutes nettoyées par le constructeur C1
+  players_file: players.csv
+  report_viz_max_nodes: 12        # petit sous-graphe lisible dans la figure du notebook
 
 # Phase E : application Streamlit (lots E1, E2).
 app:

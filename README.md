@@ -102,3 +102,33 @@ tests/         tests unitaires et anti-fuite
 ## Source des données
 
 Statistiques [Understat](https://understat.com), distribuées par [xGTables](https://www.xgtables.io/understat-archive/premier-league/2024-25/) (distributeur indépendant, non officiel).
+
+## Graphe NetworkX — lot D2
+
+Le moteur `pitchgraph.graph.nx_backend` construit un `MultiDiGraph` depuis les tables du contrat C1 et exécute les cinq requêtes obligatoires et trois bonus du contrat C2. Les contrôles rejettent les clés dupliquées, relations orphelines et tirs sans contexte unique. Les exports interactifs pyvis et statiques sont dans `pitchgraph.graph.visualize`.
+
+**État :** tables C1 et moteur NetworkX branchés sur les CSV réels de l'échantillon : **1 987 nœuds, 8 605 relations, 1 528 tirs, 60 matchs et 20 équipes**. Les 369 joueurs incluent les passeurs sans tir dans l'échantillon. Les requêtes Cypher, l'import Neo4j et ses captures restent à livrer par D1.
+
+Le notebook `notebooks/04_graphe.ipynb` contient le schéma, les contrôles de cohérence et les huit requêtes exécutées sur les **données réelles**, avec interprétations. Trois agrégats sont comparés directement au CSV pour vérifier les traversées du graphe. Les exports réels sont `reports/figures/graph/player_network.html` et `player_network.png`, autour de Mohamed Salah (joueur configurable).
+
+```powershell
+python -m pytest -q
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/04_graphe.ipynb
+```
+
+Sélectionner l'environnement `.venv` et son noyau dans VS Code. Le notebook peut aussi être exécuté avec `--ExecutePreprocessor.kernel_name=pitchgraph` si ce noyau a été installé sous ce nom.
+
+L'application peut déjà appeler le backend NetworkX :
+
+```python
+from pitchgraph.config import load_config
+from pitchgraph.graph.service import run_query, player_network
+
+cfg = load_config()
+ranking = run_query("q2_top_xg", cfg, backend="networkx")
+nodes, edges = player_network(cfg, cfg["graph"]["example_player"], backend="networkx")
+```
+
+Le service lit les identifiants Neo4j dans `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`. Le mode `auto` signale le repli vers NetworkX si Neo4j n'est pas joignable ; le mode `neo4j` explicite remonte l'erreur. Le service enrichit les tirs NetworkX avec `team` depuis le CSV nettoyé pour éviter les ambiguïtés des joueurs transférés (le contrat C1 ne conserve pas le côté du tir).
+
+Le test de parité Neo4j est optionnel, ignoré par défaut. Après import D1 dans une base de test dédiée contenant le même échantillon, définir `PITCHGRAPH_TEST_NEO4J=1` et les identifiants, puis lancer `python -m pytest tests/test_graph_service.py -q`. Le départage des ex aequo dans les requêtes Cypher doit suivre le tri déterministe documenté dans `nx_backend.sort_result`.

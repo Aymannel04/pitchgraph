@@ -274,7 +274,7 @@ Final
 |---|---|---|---|---|
 | D1 | Avec Codex | feat/d1-neo4j | Tables, import Neo4j et huit requêtes réalisés ; captures Browser à faire | |
 | D2 | Nasr (avec Codex) | feat/d1-neo4j | NetworkX réel et parité des huit requêtes vérifiés ; notebook 04 mis à jour | |
-| E1 | | | à faire | |
-| E2 | | | à faire | |
+| E1 | Avec Codex | feat/e1-e2-streamlit | Socle, Dashboard et Shot Analysis implémentés et testés ; captures et revue visuelle à faire | |
+| E2 | Avec Codex | feat/e1-e2-streamlit | Prédiction, carte xG et page graphe implémentées et testées ; captures et revue visuelle à faire | |
 | R | | | à faire | |
 | I | | | en continu | |

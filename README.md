@@ -19,6 +19,8 @@ Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rab
 
 ## Installation
 
+Python **3.11 ou plus** est requis, notamment pour Streamlit 1.68 (l'équipe peut conserver Python 3.12).
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
@@ -158,3 +160,28 @@ python -m pytest -q
 ```
 
 Captures Browser à réaliser : suivre `docs/NEO4J_CAPTURES.md`. Les PNG NetworkX ne remplacent pas ces captures.
+
+## Application Streamlit — lots E1 et E2
+
+Depuis la racine du projet, avec l'environnement Python activé :
+
+```powershell
+python -m pitchgraph.pipeline      # si les données ne sont pas encore présentes
+python -m pitchgraph.models.train  # si models/best_xg_model.pkl n'est pas encore présent
+python -m streamlit run app/Accueil.py
+```
+
+Sous PowerShell sans activation de l'environnement : `./.venv/Scripts/python.exe -m streamlit run app/Accueil.py`. Ouvrir <http://localhost:8501>. L'application utilise Streamlit 1.68 ou plus ; réinstaller `requirements.txt` si nécessaire.
+
+Les quatre pages utilisent les données et le modèle existants :
+
+- **Dashboard** : indicateurs du périmètre, classement des joueurs par xG cumulé et comparaison des équipes par match.
+- **Shot Analysis** : filtres équipe/joueur/situation, carte de tirs, tableaux et graphiques par situation et zone. Les calculs viennent des fonctions de l'EDA ; la carte conserve leur repère.
+- **xG Prediction** : saisie d'un tir, prédiction avec la pipeline complète, interprétation, distance/angle/zone et carte de chaleur. Le modèle reproduit le xG d'Understat, pas le résultat réel du tir. La carte fixe la minute, le score et le domicile selon `app.shot_defaults` ; ces valeurs sont affichées.
+- **Knowledge Graph** : huit questions, tableaux et graphiques, recherche d'un joueur par équipe et réseau interactif. Le mode automatique utilise Neo4j si disponible, sinon NetworkX. Le filtre équipe sert à trouver un joueur ; son sous-graphe conserve toutes ses contributions dans l'échantillon.
+
+Une sélection de filtre vide signifie « toutes les valeurs ». Les combinaisons sans tir affichent un message explicite. Les données et le modèle sont mis en cache avec invalidation lorsque le fichier change. Les pages indiquent la commande à lancer si un fichier requis est absent.
+
+La saisie d'un nouveau tir utilise la convention du contrat C4 : première mi-temps si minute ≤ 45, sinon seconde. Les tirs historiques conservent la correction de temps additionnel de la Phase A. Les prédictions ne ré-encodent jamais les catégories à la main. Les exports de réseau destinés à l'application sont générés en mémoire pour éviter qu'une session écrase le réseau d'une autre.
+
+Validation automatisée : `python -m pytest -q` inclut les parcours Streamlit sur données synthétiques (navigation, filtres, absence de résultat, prédiction, carte et huit questions) sans dépendre d'un modèle local ni d'une base Neo4j. Les quatre pages ont également été vérifiées avec le CSV réel, le modèle régénéré et les deux backends locaux. Les captures et la revue visuelle dans le navigateur restent à effectuer ; les tests AppTest ne sont pas une inspection visuelle.

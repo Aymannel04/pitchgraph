@@ -119,3 +119,6 @@ app:
     - {max: 0.50, label: "Grosse occasion"}
     - {max: 1.00, label: "Occasion énorme : le but est plus probable que l'échec"}
   heatmap_step_m: 1.0             # pas de la grille (en mètres) pour la carte de chaleur du xG du modèle
+  shot_defaults: {x: 0.90, y: 0.50, minute: 60, score_diff: 0, is_home: 1}
+  category_defaults: {situation: OpenPlay, shot_type: RightFoot, last_action: Pass}
+  graph_embed_height: 650

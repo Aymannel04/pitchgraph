@@ -1,20 +1,26 @@
 """Exports interactifs et statiques des sous-graphes de contributions."""
 
+from html import escape
+
 import networkx as nx
 from matplotlib.figure import Figure
 from pyvis.network import Network
 
 
-def interactive_network(nodes, edges, path):
-    """HTML autonome : ressources intégrées, ouverture possible hors connexion."""
+def network_html(nodes, edges):
+    """HTML en mémoire : évite le partage d'un fichier mutable entre sessions web."""
     net = Network(directed=True, cdn_resources="in_line")
     for row in nodes.itertuples(index=False):
-        net.add_node(row.id, label=str(row.label), title=f"{row.type} : {row.label}", group=row.type)
+        net.add_node(row.id, label=str(row.label), title=escape(f"{row.type} : {row.label}"), group=row.type)
     for row in edges.itertuples(index=False):
-        net.add_edge(row.source, row.target, title=row.type, label=row.type)
+        net.add_edge(row.source, row.target, title=escape(str(row.type)), label=row.type)
+    return "\n".join(line.rstrip() for line in net.generate_html().splitlines()).rstrip() + "\n"
+
+
+def interactive_network(nodes, edges, path):
+    """HTML autonome : ressources intégrées, ouverture possible hors connexion."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    html = "\n".join(line.rstrip() for line in net.generate_html().splitlines()).rstrip() + "\n"
-    path.write_text(html, encoding="utf-8")
+    path.write_text(network_html(nodes, edges), encoding="utf-8")
     return path
 
 

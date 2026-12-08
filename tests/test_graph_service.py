@@ -164,3 +164,7 @@ def test_neo4j_parity_optional():
         expected = service.run_query(name, cfg, backend="networkx")
         actual = service.run_query(name, cfg, backend="neo4j")
         pd.testing.assert_frame_equal(actual, expected, check_dtype=False, atol=1e-10, rtol=1e-10)
+    expected_nodes, expected_edges = service.player_network(cfg, cfg["graph"]["example_player"], backend="networkx")
+    actual_nodes, actual_edges = service.player_network(cfg, cfg["graph"]["example_player"], backend="neo4j")
+    pd.testing.assert_frame_equal(actual_nodes, expected_nodes)
+    pd.testing.assert_frame_equal(actual_edges, expected_edges)

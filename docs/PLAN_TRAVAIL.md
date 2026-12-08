@@ -272,8 +272,8 @@ Final
 
 | Lot | Pris par | Branche | État | PR |
 |---|---|---|---|---|
-| D1 | Tables C1 préparées avec Codex | feat/d1-d2-real-integration | Tables C1 et tests réalisés ; import Neo4j, Cypher et captures à faire | |
-| D2 | Nasr (avec Codex) | feat/d1-d2-real-integration | NetworkX et notebook 04 exécutés sur données réelles ; parité Neo4j en attente | |
+| D1 | Avec Codex | feat/d1-neo4j | Tables, import Neo4j et huit requêtes réalisés ; captures Browser à faire | |
+| D2 | Nasr (avec Codex) | feat/d1-neo4j | NetworkX réel et parité des huit requêtes vérifiés ; notebook 04 mis à jour | |
 | E1 | | | à faire | |
 | E2 | | | à faire | |
 | R | | | à faire | |

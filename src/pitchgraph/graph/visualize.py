@@ -13,7 +13,8 @@ def interactive_network(nodes, edges, path):
     for row in edges.itertuples(index=False):
         net.add_edge(row.source, row.target, title=row.type, label=row.type)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(net.generate_html(), encoding="utf-8")
+    html = "\n".join(line.rstrip() for line in net.generate_html().splitlines()).rstrip() + "\n"
+    path.write_text(html, encoding="utf-8")
     return path
 
 

@@ -1,0 +1,39 @@
+{
+  "verified_at": "2026-12-08T19:55:16.394766+00:00",
+  "mode": "course",
+  "queries": {
+    "q1_top_shooters": {
+      "rows": 328,
+      "matches_networkx": true
+    },
+    "q2_top_xg": {
+      "rows": 328,
+      "matches_networkx": true
+    },
+    "q3_top_assisters": {
+      "rows": 299,
+      "matches_networkx": true
+    },
+    "q4_team_xg_mean": {
+      "rows": 20,
+      "matches_networkx": true
+    },
+    "q5_dangerous_zones": {
+      "rows": 5,
+      "matches_networkx": true
+    },
+    "b1_duos": {
+      "rows": 873,
+      "matches_networkx": true
+    },
+    "b2_over_under": {
+      "rows": 328,
+      "matches_networkx": true
+    },
+    "b3_team_situation": {
+      "rows": 87,
+      "matches_networkx": true
+    }
+  },
+  "all_match": true
+}

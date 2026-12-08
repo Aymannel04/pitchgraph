@@ -12,10 +12,22 @@ from pitchgraph.graph.nx_backend import NODE_SPECS, QUERY_COLUMNS, QUERY_NAMES, 
 
 
 def _driver(cfg):
-    user, password = os.getenv("NEO4J_USER"), os.getenv("NEO4J_PASSWORD")
+    # Variables d'environnement prioritaires, sinon fichier local ignoré par Git.
+    secrets = {}
+    path = cfg.root / cfg["graph"]["secrets_file"]
+    if path.is_file():
+        try:
+            import tomllib
+        except ModuleNotFoundError:  # Python 3.10, toujours pris en charge par le projet
+            import tomli as tomllib
+        with path.open("rb") as stream:
+            secrets = tomllib.load(stream)
+    user = os.getenv("NEO4J_USER", secrets.get("NEO4J_USER"))
+    password = os.getenv("NEO4J_PASSWORD", secrets.get("NEO4J_PASSWORD"))
     if not user or not password:
         raise ServiceUnavailable("NEO4J_USER et NEO4J_PASSWORD non définis")
-    return GraphDatabase.driver(os.getenv("NEO4J_URI", cfg["graph"]["neo4j_uri"]), auth=(user, password),
+    uri = os.getenv("NEO4J_URI", secrets.get("NEO4J_URI", cfg["graph"]["neo4j_uri"]))
+    return GraphDatabase.driver(uri, auth=(user, password),
                                 connection_timeout=cfg["graph"]["connection_timeout_s"])
 
 
@@ -70,7 +82,7 @@ def run_query(name: str, cfg, backend: str | None = None, limit: int | None = No
     except ModuleNotFoundError as exc:
         raise RuntimeError("Dépendance D1 manquante : graph/cypher.py et CYPHER sont requis.") from exc
     with _driver(cfg) as driver:
-        records, _, _ = driver.execute_query(CYPHER[name], limit=limit, database_=cfg["graph"]["neo4j_database"])
+        records, _, _ = driver.execute_query(CYPHER[name], limit=limit, database_=cfg["graph"]["neo4j_database"], routing_="r")
     frame = pd.DataFrame([r.data() for r in records], columns=QUERY_COLUMNS[name])
     return sort_result(name, frame, limit)
 
@@ -83,7 +95,7 @@ def _neo_graph(cfg):
         records, _, _ = driver.execute_query(
             "MATCH (n) WHERE any(label IN labels(n) WHERE label IN $labels) "
             "RETURN elementId(n) AS id, labels(n) AS labels, properties(n) AS props",
-            labels=list(specs), database_=cfg["graph"]["neo4j_database"],
+            labels=list(specs), database_=cfg["graph"]["neo4j_database"], routing_="r",
         )
         ids = {}
         for row in records:
@@ -97,7 +109,7 @@ def _neo_graph(cfg):
             graph.add_node(ident, **props, label=label)
         records, _, _ = driver.execute_query(
             "MATCH (s)-[r]->(t) RETURN elementId(s) AS source, elementId(t) AS target, "
-            "type(r) AS type, properties(r) AS props", database_=cfg["graph"]["neo4j_database"],
+            "type(r) AS type, properties(r) AS props", database_=cfg["graph"]["neo4j_database"], routing_="r",
         )
         for row in records:
             if row["source"] in ids and row["target"] in ids:

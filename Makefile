@@ -22,3 +22,11 @@ test:
 	$(PY) -m pytest -q
 
 all: data eda train test
+
+# Phase D : Neo4j et comparaison avec NetworkX.
+.PHONY: graph graph-check
+graph:
+	$(PY) -m pitchgraph.graph.import_neo4j
+
+graph-check:
+	$(PY) -m pitchgraph.graph.queries --verify

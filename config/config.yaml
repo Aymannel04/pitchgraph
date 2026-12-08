@@ -105,6 +105,9 @@ graph:
   fixtures_file: fixtures.csv     # métadonnées brutes nettoyées par le constructeur C1
   players_file: players.csv
   report_viz_max_nodes: 12        # petit sous-graphe lisible dans la figure du notebook
+  secrets_file: .streamlit/secrets.toml
+  validation_report: neo4j_validation.json
+  parity_limit: 10000             # comparer tous les classements de l'échantillon, pas seulement le top 10
 
 # Phase E : application Streamlit (lots E1, E2).
 app:

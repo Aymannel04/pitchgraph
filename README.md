@@ -107,7 +107,7 @@ Statistiques [Understat](https://understat.com), distribuées par [xGTables](htt
 
 Le moteur `pitchgraph.graph.nx_backend` construit un `MultiDiGraph` depuis les tables du contrat C1 et exécute les cinq requêtes obligatoires et trois bonus du contrat C2. Les contrôles rejettent les clés dupliquées, relations orphelines et tirs sans contexte unique. Les exports interactifs pyvis et statiques sont dans `pitchgraph.graph.visualize`.
 
-**État :** tables C1 et moteur NetworkX branchés sur les CSV réels de l'échantillon : **1 987 nœuds, 8 605 relations, 1 528 tirs, 60 matchs et 20 équipes**. Les 369 joueurs incluent les passeurs sans tir dans l'échantillon. Les requêtes Cypher, l'import Neo4j et ses captures restent à livrer par D1.
+**État :** tables C1, NetworkX et Neo4j branchés sur les CSV réels de l'échantillon : **1 987 nœuds, 8 605 relations, 1 528 tirs, 60 matchs et 20 équipes**. Les 369 joueurs incluent les passeurs sans tir dans l'échantillon. L'import Neo4j et les huit requêtes Cypher sont implémentés ; la comparaison complète des réponses avec NetworkX est disponible. Les captures Neo4j Browser restent à réaliser.
 
 Le notebook `notebooks/04_graphe.ipynb` contient le schéma, les contrôles de cohérence et les huit requêtes exécutées sur les **données réelles**, avec interprétations. Trois agrégats sont comparés directement au CSV pour vérifier les traversées du graphe. Les exports réels sont `reports/figures/graph/player_network.html` et `player_network.png`, autour de Mohamed Salah (joueur configurable).
 
@@ -129,6 +129,32 @@ ranking = run_query("q2_top_xg", cfg, backend="networkx")
 nodes, edges = player_network(cfg, cfg["graph"]["example_player"], backend="networkx")
 ```
 
-Le service lit les identifiants Neo4j dans `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`. Le mode `auto` signale le repli vers NetworkX si Neo4j n'est pas joignable ; le mode `neo4j` explicite remonte l'erreur. Le service enrichit les tirs NetworkX avec `team` depuis le CSV nettoyé pour éviter les ambiguïtés des joueurs transférés (le contrat C1 ne conserve pas le côté du tir).
+Le service lit les identifiants Neo4j dans `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, puis dans `.streamlit/secrets.toml` si les variables ne sont pas définies. Le mode `auto` signale le repli vers NetworkX si Neo4j n'est pas joignable ; le mode `neo4j` explicite remonte l'erreur. Le service enrichit les tirs NetworkX avec `team` depuis le CSV nettoyé pour éviter les ambiguïtés des joueurs transférés (le contrat C1 ne conserve pas le côté du tir).
 
 Le test de parité Neo4j est optionnel, ignoré par défaut. Après import D1 dans une base de test dédiée contenant le même échantillon, définir `PITCHGRAPH_TEST_NEO4J=1` et les identifiants, puis lancer `python -m pytest tests/test_graph_service.py -q`. Le départage des ex aequo dans les requêtes Cypher doit suivre le tri déterministe documenté dans `nx_backend.sort_result`.
+
+## Neo4j — import et requêtes (lot D1)
+
+1. Démarrer la base locale : `docker start pitchgraph-neo4j` (si ce conteneur a déjà été créé).
+2. Renseigner les variables d'environnement ou copier `.streamlit/secrets.toml.example` vers `.streamlit/secrets.toml` **si ce fichier n'existe pas encore**, puis saisir les vrais identifiants dans ce fichier local ignoré par Git.
+3. Depuis l'environnement Python du projet :
+
+```powershell
+python -m pitchgraph.graph.import_neo4j
+python -m pitchgraph.graph.import_neo4j       # mêmes volumes : aucun doublon
+python -m pitchgraph.graph.queries --backend neo4j
+python -m pitchgraph.graph.queries --verify  # toutes les réponses, pas seulement le top 10
+```
+
+L'import installe six contraintes d'unicité, crée les nœuds avant les relations, utilise `MERGE` et des lots `UNWIND`. Les données et leurs contrôles de volumes sont dans une transaction unique : une erreur annule les écritures de données. Les contraintes sont installées séparément. Le script ne supprime rien : utiliser une base dédiée au même échantillon. Des données anciennes sous les mêmes labels provoquent une erreur de volumes, plutôt qu'une suppression automatique.
+
+Les tables publiques C1 sont inchangées. L'import ajoute la propriété serveur `Shot.team`, issue du CSV nettoyé, pour traiter correctement les transferts. Les requêtes sont définies une seule fois dans `src/pitchgraph/graph/queries.cypher` et exposées par `cypher.CYPHER`. Elles sont exécutées en lecture par le service. La comparaison produit `reports/neo4j_validation.json` sans identifiants de connexion.
+
+Le notebook 04 vérifie deux imports successifs, les huit requêtes complètes et le sous-graphe du joueur si Neo4j est joignable ; sinon il signale explicitement que cette validation n'a pas été exécutée. Les tests unitaires n'ont pas besoin de serveur. Pour activer aussi le test réel :
+
+```powershell
+$env:PITCHGRAPH_TEST_NEO4J = "1"
+python -m pytest -q
+```
+
+Captures Browser à réaliser : suivre `docs/NEO4J_CAPTURES.md`. Les PNG NetworkX ne remplacent pas ces captures.

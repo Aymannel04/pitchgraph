@@ -36,7 +36,7 @@ Documents de référence :
 
 ## 3. Installation (à faire une fois après le clone)
 
-Python 3.10 ou plus (l'équipe utilise 3.12). Sous Windows PowerShell :
+Python 3.11 ou plus, requis par Streamlit 1.68 (l'équipe utilise 3.12). Sous Windows PowerShell :
 
 ```powershell
 py -3.12 -m venv .venv

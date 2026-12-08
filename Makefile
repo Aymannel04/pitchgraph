@@ -30,3 +30,8 @@ graph:
 
 graph-check:
 	$(PY) -m pitchgraph.graph.queries --verify
+
+# Phase E : interface locale à quatre espaces.
+.PHONY: app
+app:
+	$(PY) -m streamlit run app/Accueil.py

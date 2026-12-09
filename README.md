@@ -11,11 +11,24 @@ Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rab
 
 | Version | Contenu | État |
 |---|---|---|
-| V1 | Cahier des charges complet (phases A à E) | Phases A, B, C terminées ; D (graphe), E (application) et rapport en cours |
+| V1 | Cahier des charges complet (phases A à E) | Phases A–C terminées ; graphes et application implémentés et testés ; captures, revue visuelle, rapport et validation finale à compléter |
 | V2 | xG entraîné sur les buts réels, calibration, nouveaux écrans | À venir |
 | V3 | Graph Data Science : centralité, communautés, joueurs similaires | À venir |
 | V4 | Copilote GraphRAG (question → Cypher) | À venir |
 | V5 | Docker, CI, déploiement | À venir |
+
+### Détail de la V1
+
+| Partie | Réalisé | Reste à faire |
+|---|---|---|
+| A — Collecte et qualité | Pipeline reproductible, nettoyage, jointures, échantillon de 1 528 tirs et rapports qualité | — |
+| B — EDA et features | Notebook 02, 11 figures, distance, angle, zones et contexte du tir | — |
+| C — Modélisation | Trois familles de régression, comparaison de six candidats, pipeline sauvegardée et notebook 03 | Régénérer le modèle sur chaque nouveau poste (fichier non versionné) |
+| D — Graphe | Tables réelles, NetworkX, import Neo4j relançable sans doublons, huit requêtes Cypher, parité des réponses et notebook 04 exécuté | Captures Neo4j Browser : schéma, joueur et cinq requêtes obligatoires |
+| E — Application | Accueil et quatre pages Streamlit : Dashboard, Shot Analysis, xG Prediction et Knowledge Graph ; parcours testés sur données synthétiques et réelles | Revue visuelle dans le navigateur et captures des quatre pages |
+| Final — Livraison | README, instructions et plan de travail disponibles | Rapport final en 11 sections, vérification de bout en bout depuis un clone propre et préparation de la soutenance |
+
+**Dernière validation complète : 88 tests réussis**, incluant la comparaison Neo4j/NetworkX ; Ruff passe. Le modèle local a été régénéré. La V1 n'est pas encore gelée : les captures, la revue visuelle et les livrables finaux restent ouverts. Les versions V2 à V5 ne sont pas commencées.
 
 ## Installation
 

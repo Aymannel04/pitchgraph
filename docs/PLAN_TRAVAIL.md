@@ -272,9 +272,9 @@ Final
 
 | Lot | Pris par | Branche | État | PR |
 |---|---|---|---|---|
-| D1 | Avec Codex | feat/d1-neo4j | Tables, import Neo4j et huit requêtes réalisés ; captures Browser à faire | |
+| D1 | Avec Codex | feat/d1-neo4j | Tables, import, huit requêtes et sept captures Neo4j Browser réalisés | |
 | D2 | Nasr (avec Codex) | feat/d1-neo4j | NetworkX réel et parité des huit requêtes vérifiés ; notebook 04 mis à jour | |
-| E1 | Avec Codex | feat/e1-e2-streamlit | Socle, Dashboard et Shot Analysis implémentés et testés ; captures et revue visuelle à faire | |
-| E2 | Avec Codex | feat/e1-e2-streamlit | Prédiction, carte xG et page graphe implémentées et testées ; captures et revue visuelle à faire | |
-| R | | | à faire | |
+| E1 | Avec Codex | feat/e1-e2-streamlit | Dashboard et Shot Analysis testés et capturés | |
+| E2 | Avec Codex | feat/e1-e2-streamlit | Prédiction, carte xG et page graphe testées. Captures disponibles | |
+| R | Avec Codex | docs/rapport | Rapport en 11 sections et déroulé de démonstration disponibles | |
 | I | | | en continu | |

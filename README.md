@@ -11,7 +11,7 @@ Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rab
 
 | Version | Contenu | État |
 |---|---|---|
-| V1 | Cahier des charges complet (phases A à E) | Phases A–C terminées ; graphes et application implémentés et testés ; captures, revue visuelle, rapport et validation finale à compléter |
+| V1 | Cahier des charges complet (phases A à E) | Phases A à E, captures et rapport disponibles |
 | V2 | xG entraîné sur les buts réels, calibration, nouveaux écrans | À venir |
 | V3 | Graph Data Science : centralité, communautés, joueurs similaires | À venir |
 | V4 | Copilote GraphRAG (question → Cypher) | À venir |
@@ -24,11 +24,15 @@ Projet du module **Cognitive Computing et Graphes de Connaissances** — ESI Rab
 | A — Collecte et qualité | Pipeline reproductible, nettoyage, jointures, échantillon de 1 528 tirs et rapports qualité | — |
 | B — EDA et features | Notebook 02, 11 figures, distance, angle, zones et contexte du tir | — |
 | C — Modélisation | Trois familles de régression, comparaison de six candidats, pipeline sauvegardée et notebook 03 | Régénérer le modèle sur chaque nouveau poste (fichier non versionné) |
-| D — Graphe | Tables réelles, NetworkX, import Neo4j relançable sans doublons, huit requêtes Cypher, parité des réponses et notebook 04 exécuté | Captures Neo4j Browser : schéma, joueur et cinq requêtes obligatoires |
-| E — Application | Accueil et quatre pages Streamlit : Dashboard, Shot Analysis, xG Prediction et Knowledge Graph ; parcours testés sur données synthétiques et réelles | Revue visuelle dans le navigateur et captures des quatre pages |
-| Final — Livraison | README, instructions et plan de travail disponibles | Rapport final en 11 sections, vérification de bout en bout depuis un clone propre et préparation de la soutenance |
+| D — Graphe | Tables réelles, NetworkX, import Neo4j relançable, huit requêtes Cypher, parité des réponses et sept captures Neo4j Browser | — |
+| E — Application | Quatre pages Streamlit testées et capturées dans le navigateur | — |
+| Final — Livraison | Rapport en 11 sections, instructions et déroulé de démonstration | Répéter la soutenance en équipe |
 
-**Dernière validation complète : 88 tests réussis**, incluant la comparaison Neo4j/NetworkX ; Ruff passe. Le modèle local a été régénéré. La V1 n'est pas encore gelée : les captures, la revue visuelle et les livrables finaux restent ouverts. Les versions V2 à V5 ne sont pas commencées.
+**Validation de la V1 : 88 tests réussis** avec Neo4j. Les versions V2 à V5 restent à venir.
+
+- [Rapport V1 (PDF)](reports/rapport.pdf) et [sources du rapport](reports/rapport/). Pour le régénérer, installer `reportlab` et lancer `python reports/rapport/generer.py`.
+- [Captures Streamlit](reports/figures/app/) et [captures Neo4j Browser](reports/figures/graph/).
+- [Déroulé de démonstration](docs/DEMO_V1.md).
 
 ## Installation
 
@@ -122,7 +126,7 @@ Statistiques [Understat](https://understat.com), distribuées par [xGTables](htt
 
 Le moteur `pitchgraph.graph.nx_backend` construit un `MultiDiGraph` depuis les tables du contrat C1 et exécute les cinq requêtes obligatoires et trois bonus du contrat C2. Les contrôles rejettent les clés dupliquées, relations orphelines et tirs sans contexte unique. Les exports interactifs pyvis et statiques sont dans `pitchgraph.graph.visualize`.
 
-**État :** tables C1, NetworkX et Neo4j branchés sur les CSV réels de l'échantillon : **1 987 nœuds, 8 605 relations, 1 528 tirs, 60 matchs et 20 équipes**. Les 369 joueurs incluent les passeurs sans tir dans l'échantillon. L'import Neo4j et les huit requêtes Cypher sont implémentés ; la comparaison complète des réponses avec NetworkX est disponible. Les captures Neo4j Browser restent à réaliser.
+**État :** Neo4j et NetworkX exploitent les CSV réels de l'échantillon. Le graphe contient **1 987 nœuds et 8 605 relations** pour 1 528 tirs, 60 matchs et 20 équipes. Les 369 joueurs incluent les passeurs sans tir. Les réponses des huit requêtes concordent entre les deux moteurs.
 
 Le notebook `notebooks/04_graphe.ipynb` contient le schéma, les contrôles de cohérence et les huit requêtes exécutées sur les **données réelles**, avec interprétations. Trois agrégats sont comparés directement au CSV pour vérifier les traversées du graphe. Les exports réels sont `reports/figures/graph/player_network.html` et `player_network.png`, autour de Mohamed Salah (joueur configurable).
 
@@ -172,7 +176,7 @@ $env:PITCHGRAPH_TEST_NEO4J = "1"
 python -m pytest -q
 ```
 
-Captures Browser à réaliser : suivre `docs/NEO4J_CAPTURES.md`. Les PNG NetworkX ne remplacent pas ces captures.
+Les [instructions de capture](docs/NEO4J_CAPTURES.md) détaillent les sept vues enregistrées dans Neo4j Browser.
 
 ## Application Streamlit — lots E1 et E2
 
@@ -197,4 +201,4 @@ Une sélection de filtre vide signifie « toutes les valeurs ». Les combinaison
 
 La saisie d'un nouveau tir utilise la convention du contrat C4 : première mi-temps si minute ≤ 45, sinon seconde. Les tirs historiques conservent la correction de temps additionnel de la Phase A. Les prédictions ne ré-encodent jamais les catégories à la main. Les exports de réseau destinés à l'application sont générés en mémoire pour éviter qu'une session écrase le réseau d'une autre.
 
-Validation automatisée : `python -m pytest -q` inclut les parcours Streamlit sur données synthétiques (navigation, filtres, absence de résultat, prédiction, carte et huit questions) sans dépendre d'un modèle local ni d'une base Neo4j. Les quatre pages ont également été vérifiées avec le CSV réel, le modèle régénéré et les deux backends locaux. Les captures et la revue visuelle dans le navigateur restent à effectuer ; les tests AppTest ne sont pas une inspection visuelle.
+La commande `python -m pytest -q` couvre la navigation, les filtres, la prédiction, la carte et les huit questions sur données synthétiques. Les parcours ont aussi été vérifiés avec le modèle régénéré et les deux moteurs de graphe locaux. Les [captures des quatre pages](reports/figures/app/) montrent le rendu dans le navigateur sur données réelles.

@@ -1,0 +1,55 @@
+# 1. Contexte et problématique
+Deux équipes peuvent tirer autant de fois et se créer des occasions très différentes. Une frappe lointaine et une reprise face au but comptent chacune pour un tir. Pour les comparer, nous utilisons le xG (expected goals), une estimation de la probabilité de marquer sur une occasion donnée. L’addition de ces probabilités donne une mesure de la qualité des occasions sur un match.
+Ce rapport part des tirs de Premier League 2024/25. Nous examinons d’abord le rôle de la position et du contexte, puis nous essayons de retrouver le xG attribué par Understat à partir des informations disponibles. Le graphe sert ensuite à remonter du tir au joueur qui l’a tenté et, lorsque la donnée existe, à celui qui l’a préparé.
+
+# 2. Données utilisées
+Les données proviennent d’Understat et sont distribuées par xGTables. Le téléchargement récupère trois fichiers CSV contenant 9 878 événements de tir, 380 matchs et 562 fiches de joueurs. L’adresse de téléchargement et l’empreinte SHA-256 de chaque fichier sont conservées pour retrouver la source utilisée.
+L’analyse porte sur 1 528 tirs, répartis sur 60 matchs couvrant les 20 équipes du championnat. L’échantillon comprend 328 tireurs. Dans le fichier préparé, chaque ligne rassemble les coordonnées du tir, son contexte, son résultat et le xG de référence.
+
+# 3. Préparation des données
+Nous avons contrôlé les doublons, les champs obligatoires et les valeurs hors plage. Les 34 buts contre son camp ont été mis à part, ce qui laisse 9 844 tirs. Ils restent utiles pour reconstruire le score. Quand une action précédente manque, elle est codée comme inconnue. Le champ du passeur reste vide lorsqu’aucun passeur n’est renseigné.
+Chaque tir est rattaché à son match et, lorsque c’est possible, au joueur qui a fait la dernière passe. Le score est reconstruit dans l’ordre des identifiants des tirs. Trier par minute aurait pu inverser un événement du temps additionnel et un événement du début de la deuxième période. Ce contrôle retrouve les scores des 380 matchs. Nous tirons ensuite des matchs entiers avec la graine 42 pour conserver leur chronologie et rendre la sélection reproductible.
+
+# 4. Analyse exploratoire
+La moitié des tirs a un xG inférieur ou égal à environ 0,057. La moyenne atteint 0,122, car un petit nombre d’occasions franches tire la distribution vers le haut. La carte permet de situer ces occasions. Les deux zones les plus proches du but regroupent environ 43 % des tirs de l’échantillon et 73 % des buts.
+Les têtes sont généralement tentées plus près du but. Pour comprendre leur xG moyen, il faut donc tenir compte de la distance avant de comparer les parties du corps. La couverture varie aussi d’un club à l’autre, entre trois et dix matchs. Nous présentons donc les comparaisons collectives par match lorsque le volume de rencontres peut influer sur le classement.
+@figures/eda/01_shot_map.png|La taille et la couleur des points représentent le xG attribué par Understat.
+
+# 5. Caractéristiques calculées
+Understat fournit des coordonnées normalisées. Nous les convertissons en mètres sur un terrain de référence de 105 m sur 68 m. La profondeur vaut dX = 105(1 - x) et l’écart latéral dY = 68(y - 0,5). Ces deux valeurs donnent la distance au centre du but. L’angle correspond à l’ouverture entre les directions des deux poteaux, espacés de 7,32 m. Deux tirs à la même distance peuvent ainsi présenter des angles différents.
+Nous distinguons cinq zones, de la surface de but aux tirs lointains. La situation de jeu, la partie du corps, l’action précédente, la minute et l’écart au score complètent la position. L’écart est mesuré avant le tir. Les noms, les identifiants et le résultat du tir sont écartés des entrées. Le xG Understat est réservé à la cible.
+@figures/eda/10_distance_zones.png|Le xG moyen diminue à mesure que les tirs s’éloignent du but.
+
+# 6. Algorithmes utilisés
+Nous avons comparé la régression linéaire, la forêt aléatoire et le gradient boosting. Pour chacun, nous avons utilisé le xG brut puis sa transformation logit, soit six configurations. Le logit permet de travailler sur une échelle continue. Sa fonction inverse ramène les estimations sur l’échelle du xG.
+Le prétraitement est enregistré avec le modèle dans une pipeline scikit-learn. Il comprend l’imputation et l’encodage des catégories, avec un regroupement des modalités rares. Pour la régression linéaire, les variables numériques sont aussi standardisées. L’entraînement utilise 48 matchs et 1 228 tirs. Les 12 autres matchs, soit 300 tirs, sont réservés au test. Les cinq plis de validation respectent eux aussi les groupes de matchs.
+
+# 7. Comparaison des modèles et discussion
+Nous avons retenu la régression linéaire avec transformation logit, qui obtient le plus faible RMSE moyen en validation croisée (0,0819). Sur les matchs de test, son erreur absolue moyenne est de 0,0412 et son R² atteint 0,6435. Le gradient boosting sur cible brute fait mieux sur ce test selon le RMSE (0,0770 contre 0,0827), mais son RMSE de validation est plus élevé (0,0850). Le choix repose sur le critère fixé avant d’examiner le test.
+Le RMSE donne plus de poids aux fortes erreurs. La MAE indique directement l’écart absolu moyen sur l’échelle du xG. Les écarts entre modèles sont à lire avec prudence sur seulement 12 matchs de test. L’angle et la distance ressortent en tête de l’analyse par permutation, ce qui rejoint les observations de la carte des tirs. Ces mesures évaluent l’écart avec le xG d’Understat. Les buts réels sont utilisés séparément dans l’analyse descriptive.
+@metrics
+@figures/models/02_pred_vs_reference.png|Comparaison des xG estimés avec les valeurs de référence sur les matchs de test.
+
+# 8. Graphe de connaissances
+Dans le graphe, un tir relie un joueur à un match, une situation et une zone. Une relation supplémentaire remonte au passeur lorsque celui-ci est connu. Cette structure permet, par exemple, de retrouver les occasions auxquelles Mohamed Salah a participé en tant que tireur ou passeur. Le club est rattaché aux contributions observées, ce qui permet de conserver les changements d’équipe.
+Le graphe comprend 1 987 nœuds et 8 605 relations. Les six types de nœuds représentent les joueurs, équipes, matchs, tirs, situations et zones. La relation ASSISTED_TO regroupe les contributions par duo passeur-tireur. Dans Neo4j, des contraintes d’unicité et des opérations MERGE permettent de rejouer l’import. Le second import a conservé les mêmes volumes.
+@figures/graph/player_network.png|Contributions autour de Mohamed Salah dans NetworkX.
+@figures/graph/neo4j_schema.png|Types de nœuds et relations affichés dans Neo4j Browser.
+
+# 9. Requêtes cognitives
+Les cinq requêtes principales classent les tireurs, le xG cumulé, les passeurs, les équipes selon leur xG moyen et les zones selon la qualité des occasions. Trois requêtes supplémentaires examinent les duos, l’écart entre buts et xG et les profils par situation.
+Dans l’échantillon, Raúl Jiménez arrive en tête avec 29 tirs et un xG cumulé de 5,602. Leif Davis a préparé 22 tirs. Ce chiffre comprend les dernières passes avant un tir, quel que soit son résultat. La surface de but présente le xG moyen le plus élevé, environ 0,377 par tir. Les huit requêtes renvoient les mêmes résultats sur Neo4j et NetworkX. Le notebook 04 et le rapport de validation conservent cette comparaison.
+@figures/graph/neo4j_q2.png|Classement des joueurs par xG cumulé dans Neo4j Browser.
+
+# 10. Application
+Le Dashboard donne une vue d’ensemble de l’échantillon. Dans Shot Analysis, le lecteur peut choisir une équipe ou un joueur et voir comment la répartition des tirs change. Pour tester une occasion précise, xG Prediction accepte les coordonnées du tir et son contexte, puis affiche l’estimation, la distance, l’angle et la zone. La carte de chaleur montre l’effet de la position pour un contexte fixé.
+La page Knowledge Graph propose les huit requêtes et une vue autour d’un joueur. Le mode automatique utilise Neo4j quand la connexion est disponible et se replie sur NetworkX sinon.
+@app
+
+# 11. Limites et perspectives
+Les résultats décrivent une seule saison et un échantillon de 60 matchs. Les situations rares restent peu représentées. Nous ne disposons pas de la position des défenseurs, de celle du gardien ni d’une mesure de la pression au moment du tir. Une dernière passe renseigne la création immédiate de l’occasion, tandis que la séquence complète de passes dépasse le périmètre du graphe.
+Une suite directe serait d’entraîner un modèle sur les buts observés et d’étudier la calibration de ses probabilités. L’analyse du graphe pourrait ensuite examiner la centralité et les liens entre joueurs. Les questions en langage naturel et le déploiement constituent des prolongements du travail.
+
+Références
+Understat, Premier League 2024/25. Données distribuées par xGTables.
+PitchGraph, notebooks 01 à 04, rapports de qualité et de validation, tableaux de métriques et fiche de cadrage.

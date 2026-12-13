@@ -1,6 +1,6 @@
 # Captures Neo4j Browser — Phase D
 
-Ces captures restent à réaliser dans l'interface. Aucun fichier généré par NetworkX ne doit être présenté comme une capture Neo4j Browser.
+Les sept captures réalisées dans Neo4j Browser sont dans [reports/figures/graph](../reports/figures/graph/). Les étapes ci-dessous permettent de les reproduire.
 
 Ouvrir <http://localhost:7474/browser/>, se connecter à `bolt://localhost:7687` avec les identifiants locaux. Ne pas inclure l'écran de connexion ni le mot de passe dans les captures.
 

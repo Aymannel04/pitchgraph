@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -12,7 +12,7 @@ from pitchgraph.graph.service import run_query
 
 
 def compare_backends(cfg):
-    report = {"verified_at": datetime.now(timezone.utc).isoformat(), "mode": cfg["mode"], "queries": {}}
+    report = {"verified_at": datetime.now(UTC).isoformat(), "mode": cfg["mode"], "queries": {}}
     limit = cfg["graph"]["parity_limit"]
     for name in QUERY_NAMES:
         expected = run_query(name, cfg, backend="networkx", limit=limit)

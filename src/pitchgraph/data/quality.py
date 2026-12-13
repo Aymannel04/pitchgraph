@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -38,7 +38,7 @@ def write_report(path_md: Path, path_json: Path, ctx: dict) -> None:
     lines = [
         "# Rapport de qualité des données",
         "",
-        f"Généré le {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · mode `{ctx['mode']}` · graine {ctx['seed']}",
+        f"Généré le {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')} · mode `{ctx['mode']}` · graine {ctx['seed']}",
         "",
         "## 1. Sources",
         "",

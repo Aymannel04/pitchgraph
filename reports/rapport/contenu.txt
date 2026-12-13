@@ -21,6 +21,7 @@ Nous distinguons cinq zones, de la surface de but aux tirs lointains. La situati
 @figures/eda/10_distance_zones.png|Le xG moyen diminue à mesure que les tirs s’éloignent du but.
 
 # 6. Algorithmes utilisés
+La cible des modèles est understat_xg, une valeur continue entre 0 et 1. Il faut distinguer cette estimation du résultat réel : le xG mesure la probabilité qu’une occasion se transforme en but, alors qu’un tir finit ou non en but. Nos modèles cherchent donc à reproduire l’estimation d’Understat ; ils ne prédisent pas directement si le tir sera marqué.
 Nous avons comparé la régression linéaire, la forêt aléatoire et le gradient boosting. Pour chacun, nous avons utilisé le xG brut puis sa transformation logit, soit six configurations. Le logit permet de travailler sur une échelle continue. Sa fonction inverse ramène les estimations sur l’échelle du xG.
 Le prétraitement est enregistré avec le modèle dans une pipeline scikit-learn. Il comprend l’imputation et l’encodage des catégories, avec un regroupement des modalités rares. Pour la régression linéaire, les variables numériques sont aussi standardisées. L’entraînement utilise 48 matchs et 1 228 tirs. Les 12 autres matchs, soit 300 tirs, sont réservés au test. Les cinq plis de validation respectent eux aussi les groupes de matchs.
 

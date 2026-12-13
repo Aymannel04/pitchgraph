@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pitchgraph.config import Config
@@ -35,7 +35,7 @@ def download_all(cfg: Config, force: bool = False) -> dict:
         url = cfg.source_url(name)
         if force or not target.exists():
             fetch(url, target)
-            log[name] = {"url": url, "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            log[name] = {"url": url, "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds")}
         entry = log.setdefault(name, {"url": url, "downloaded_at": "fichier local, date inconnue"})
         with open(target, encoding="utf-8") as fh:
             entry["rows"] = sum(1 for _ in fh) - 1
